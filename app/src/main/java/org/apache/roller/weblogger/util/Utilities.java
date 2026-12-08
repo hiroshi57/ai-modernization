@@ -19,10 +19,10 @@ import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import javax.activation.FileTypeMap;
-import javax.activation.MimetypesFileTypeMap;
-import javax.mail.internet.AddressException;
-import javax.mail.internet.InternetAddress;
+import jakarta.activation.FileTypeMap;
+import jakarta.activation.MimetypesFileTypeMap;
+import jakarta.mail.internet.AddressException;
+import jakarta.mail.internet.InternetAddress;
 
 import org.apache.commons.codec.binary.Base64;
 import org.apache.commons.text.StringEscapeUtils;
@@ -1023,14 +1023,14 @@ public class Utilities {
      * Return <tt>true</tt> only if
      * <ul>
      * <li> <tt>aEmailAddress</tt> can successfully construct an
-     * {@link javax.mail.internet.InternetAddress}
+     * {@link jakarta.mail.internet.InternetAddress}
      * <li>when parsed with "@" as delimiter, <tt>aEmailAddress</tt> contains
      * two tokens which satisfy
      * </ul>
      * <P>
      * The second condition arises since local email addresses, simply of the
      * form "<tt>albert</tt>", for example, are valid for
-     * {@link javax.mail.internet.InternetAddress}, but almost always undesired.
+     * {@link jakarta.mail.internet.InternetAddress}, but almost always undesired.
      */
     public static boolean isValidEmailAddress(String aEmailAddress) {
         if (aEmailAddress == null) {

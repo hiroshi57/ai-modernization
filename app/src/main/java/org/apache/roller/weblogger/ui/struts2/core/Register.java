@@ -20,7 +20,7 @@ package org.apache.roller.weblogger.ui.struts2.core;
 
 import java.util.TimeZone;
 import java.util.UUID;
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 import org.apache.commons.lang3.CharSetUtils;
 import org.apache.commons.lang3.RandomStringUtils;
 import org.apache.commons.lang3.StringUtils;

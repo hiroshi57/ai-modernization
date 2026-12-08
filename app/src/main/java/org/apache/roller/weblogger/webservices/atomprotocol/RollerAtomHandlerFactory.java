@@ -20,8 +20,8 @@ package org.apache.roller.weblogger.webservices.atomprotocol;
 
 import com.rometools.propono.atom.server.AtomHandlerFactory;
 import com.rometools.propono.atom.server.AtomHandler;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 /**
  * Extends {@link com.rometools.propono.atom.server.AtomHandlerFactory} to create and return 
