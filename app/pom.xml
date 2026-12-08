@@ -100,7 +100,14 @@ limitations under the License.
             <groupId>jakarta.mail</groupId>
             <artifactId>jakarta.mail-api</artifactId>
             <version>${jakarta-mail-api.version}</version>
-            <scope>provided</scope>
+            <!--
+              Compile scope (not provided): code such as MailUtil imports
+              jakarta.mail.* at compile time, and a servlet container such as
+              Tomcat 10 does not supply Jakarta Mail at runtime. The
+              implementation (angus-mail) is already bundled, so the API must be
+              on both the compile classpath and inside the war, otherwise
+              deployment fails with NoClassDefFoundError: jakarta/mail/Session.
+            -->
         </dependency>
         <dependency>
             <groupId>org.eclipse.angus</groupId>
@@ -252,11 +259,12 @@ limitations under the License.
         </dependency>
 
         <!-- note: update head.jsp on webjar version change -->
-        <dependency>
-            <groupId>org.webjars</groupId>
-            <artifactId>webjars-servlet-2.x</artifactId>
-            <version>${webjars.version}</version>
-        </dependency>
+        <!--
+          webjars-servlet-2.x removed: it is built against javax.servlet and
+          fails to load on a Jakarta container (Tomcat 10). WebJar resources
+          under META-INF/resources/webjars/ are served automatically by the
+          Jakarta servlet container's default servlet at /webjars/*.
+        -->
 
         <dependency>
             <groupId>org.webjars</groupId>
@@ -463,9 +471,15 @@ limitations under the License.
         </dependency>
 
         <dependency>
+            <!--
+              4.0.0 targeted Struts 2.5 (com.opensymphony.xwork2) and fails to
+              load under Struts 7 (ClassNotFoundException on
+              com.opensymphony.xwork2.util.ValueStack). The 6.x line targets the
+              relocated org.apache.struts2 package introduced in Struts 6.
+            -->
             <groupId>com.jgeppert.struts2.bootstrap</groupId>
             <artifactId>struts2-bootstrap-plugin</artifactId>
-            <version>4.0.0</version>
+            <version>6.2.1</version>
         </dependency>
 
         <dependency>

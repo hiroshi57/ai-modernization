@@ -31,13 +31,16 @@ import org.apache.roller.weblogger.pojos.MediaFile;
 import org.apache.roller.weblogger.pojos.MediaFileDirectory;
 import org.apache.struts2.convention.annotation.AllowedMethods;
 import org.apache.struts2.interceptor.validation.SkipValidation;
+import org.apache.struts2.action.UploadedFilesAware;
+import org.apache.struts2.dispatcher.multipart.UploadedFile;
+import java.util.List;
 
 /**
  * Edits metadata for a media file.
  */
 @SuppressWarnings("serial")
 // TODO: make this work @AllowedMethods({"execute","save"})
-public class MediaFileEdit extends MediaFileBase {
+public class MediaFileEdit extends MediaFileBase implements UploadedFilesAware {
 
     private static Log log = LogFactory.getLog(MediaFileEdit.class);
     private MediaFileBean bean = new MediaFileBean();
@@ -176,6 +179,20 @@ public class MediaFileEdit extends MediaFileBase {
     /**
      * @return the uploadedFile
      */
+    /**
+     * Struts 7 actionFileUpload callback. This action has a single file input
+     * ("uploadedFile"), so the first element of the list is that file.
+     */
+    @Override
+    public void withUploadedFiles(List<UploadedFile> files) {
+        if (!files.isEmpty()) {
+            UploadedFile uf = files.get(0);
+            this.uploadedFile = (File) uf.getContent();
+            this.uploadedFileContentType = uf.getContentType();
+            this.uploadedFileName = uf.getOriginalName();
+        }
+    }
+
     public File getUploadedFile() {
         return uploadedFile;
     }
