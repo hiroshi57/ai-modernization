@@ -30,7 +30,7 @@ import org.apache.roller.weblogger.config.runtime.PropertyDef;
 import org.apache.roller.weblogger.config.runtime.RuntimeConfigDefs;
 import org.apache.roller.weblogger.pojos.GlobalPermission;
 import org.apache.roller.weblogger.pojos.RuntimeConfigProperty;
-import org.apache.struts2.interceptor.HttpParametersAware;
+import org.apache.struts2.action.ParametersAware;
 import org.apache.struts2.dispatcher.HttpParameters;
 import org.apache.struts2.dispatcher.Parameter;
 
@@ -45,7 +45,7 @@ import java.util.Map;
  * Handles editing of planet global runtime properties.
  */
 // TODO: make this work @AllowedMethods({"execute","save"})
-public class PlanetConfig extends PlanetUIAction implements HttpParametersAware {
+public class PlanetConfig extends PlanetUIAction implements ParametersAware {
     
     private static final Log log = LogFactory.getLog(PlanetConfig.class);
     
@@ -181,7 +181,7 @@ public class PlanetConfig extends PlanetUIAction implements HttpParametersAware 
     }
 
     @Override
-    public void setParameters(HttpParameters parameters) {
+    public void withParameters(HttpParameters parameters) {
         this.parameters = parameters;
     }
 

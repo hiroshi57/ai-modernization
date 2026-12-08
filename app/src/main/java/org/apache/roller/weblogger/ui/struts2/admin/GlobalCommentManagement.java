@@ -42,7 +42,7 @@ import org.apache.roller.weblogger.util.cache.CacheManager;
 import org.apache.roller.weblogger.ui.struts2.util.UIAction;
 import org.apache.roller.weblogger.util.Utilities;
 import org.apache.struts2.convention.annotation.AllowedMethods;
-import org.apache.struts2.interceptor.ServletRequestAware;
+import org.apache.struts2.action.ServletRequestAware;
 
 
 /**
@@ -379,7 +379,7 @@ public class GlobalCommentManagement extends UIAction implements ServletRequestA
     }
 
     @Override
-    public void setServletRequest(HttpServletRequest req) {
+    public void withServletRequest(HttpServletRequest req) {
         httpMethod = req.getMethod();
     }
     

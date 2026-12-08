@@ -41,15 +41,15 @@ import org.apache.roller.weblogger.ui.struts2.util.UIAction;
 import org.apache.roller.weblogger.util.Utilities;
 import org.apache.struts2.dispatcher.HttpParameters;
 import org.apache.struts2.dispatcher.Parameter;
-import org.apache.struts2.interceptor.HttpParametersAware;
-import org.apache.struts2.interceptor.ServletRequestAware;
+import org.apache.struts2.action.ParametersAware;
+import org.apache.struts2.action.ServletRequestAware;
 
 
 /**
  * Action which handles editing of global configuration.
  */
 // TODO: make this work @AllowedMethods({"execute","save"})
-public class GlobalConfig extends UIAction implements HttpParametersAware, ServletRequestAware {
+public class GlobalConfig extends UIAction implements ParametersAware, ServletRequestAware {
 
     private static final Log log = LogFactory.getLog(GlobalConfig.class);
 
@@ -253,7 +253,7 @@ public class GlobalConfig extends UIAction implements HttpParametersAware, Servl
 
 
     @Override
-    public void setParameters(HttpParameters parameters) {
+    public void withParameters(HttpParameters parameters) {
         this.params = parameters;
 
         if (log.isDebugEnabled()) {
@@ -307,7 +307,7 @@ public class GlobalConfig extends UIAction implements HttpParametersAware, Servl
     }
 
     @Override
-    public void setServletRequest(HttpServletRequest req) {
+    public void withServletRequest(HttpServletRequest req) {
         httpMethod = req.getMethod();
     }
 
