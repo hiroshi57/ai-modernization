@@ -66,7 +66,7 @@ public class Login extends UIAction {
         
         // set action error message if there was login error
         if(getError() != null) {
-            if (authMethod == AuthMethod.OPENID) {
+            if (authMethod == AuthMethod.OIDC) {
                 addError("error.unmatched.openid");
             } else {
                 addError("error.password.mismatch");

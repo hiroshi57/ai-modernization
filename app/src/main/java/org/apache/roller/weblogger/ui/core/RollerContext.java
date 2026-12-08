@@ -20,20 +20,13 @@ package org.apache.roller.weblogger.ui.core;
 
 import java.io.File;
 import java.io.InputStream;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.Properties;
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.ServletContextEvent;
 import jakarta.servlet.ServletContextListener;
 
 import org.apache.roller.weblogger.business.Weblogger;
-import org.springframework.security.authentication.AuthenticationProvider;
-import org.springframework.security.authentication.ProviderManager;
-import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.core.userdetails.UserCache;
-import org.springframework.security.authentication.RememberMeAuthenticationProvider;
-import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.apache.roller.weblogger.WebloggerException;
@@ -50,12 +43,7 @@ import org.apache.roller.weblogger.util.cache.CacheManager;
 import org.apache.velocity.runtime.RuntimeSingleton;
 import org.springframework.beans.factory.NoSuchBeanDefinitionException;
 import org.springframework.context.ApplicationContext;
-import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.security.crypto.scrypt.SCryptPasswordEncoder;
-import org.springframework.security.crypto.password.DelegatingPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.crypto.password.Pbkdf2PasswordEncoder;
 import org.springframework.web.context.ContextLoaderListener;
 import org.springframework.web.context.support.WebApplicationContextUtils;
 
@@ -69,7 +57,7 @@ public class RollerContext extends ContextLoaderListener
     private static final Log log = LogFactory.getLog(RollerContext.class);
 
     private static ServletContext servletContext = null;
-    private static DelegatingPasswordEncoder encoder;
+    private static PasswordEncoder encoder;
 
 
     public RollerContext() {
@@ -260,83 +248,11 @@ public class RollerContext extends ContextLoaderListener
         log.info("Remember Me enabled: " + rememberMeEnabled);
         context.setAttribute("rememberMeEnabled", rememberMe);
 
-        if (!rememberMeEnabled) {
-            ProviderManager provider =
-                (ProviderManager) ctx.getBean("org.springframework.security.authenticationManager");
-            for (AuthenticationProvider authProvider : provider.getProviders()) {
-                if (authProvider instanceof RememberMeAuthenticationProvider) {
-                    provider.getProviders().remove(authProvider);
-                }
-            }
-        }
-
-        encoder = createPasswordEncoder();
-
-        String daoBeanName = "org.springframework.security.authentication.dao.DaoAuthenticationProvider#0";
-
-        // for LDAP-only authentication, no daoBeanName (i.e., UserDetailsService) may be provided in security.xml.
-        if (ctx.containsBean(daoBeanName)) {
-            DaoAuthenticationProvider provider = (DaoAuthenticationProvider) ctx.getBean(daoBeanName);
-            provider.setPasswordEncoder(encoder);
-        }
-
-        if (WebloggerConfig.getBooleanProperty("securelogin.enabled")) {
-            LoginUrlAuthenticationEntryPoint entryPoint =
-                    (LoginUrlAuthenticationEntryPoint) ctx.getBean("_formLoginEntryPoint");
-            entryPoint.setForceHttps(true);
-        }
-    }
-
-    @SuppressWarnings("deprecation")
-    private DelegatingPasswordEncoder createPasswordEncoder() {
-
-        Map<String, PasswordEncoder> encoders = new HashMap<>();
-
-        // outdated digest encoder used for lazy upgrades from pws encoded by old roller versions.
-        String migrateFrom = WebloggerConfig.getProperty("passwds.encryption.lazyUpgradeFrom");
-        
-        if(migrateFrom == null || migrateFrom.isEmpty()) {
-            log.debug("lazy pw upgrade disabled");
-        } else if (migrateFrom.equals("plaintext")) {
-            encoders.put(null, org.springframework.security.crypto.password.NoOpPasswordEncoder.getInstance());
-        } else if (migrateFrom.equals("MD5")) {
-            encoders.put(null, new org.springframework.security.crypto.password.MessageDigestPasswordEncoder("MD5"));
-        } else if (migrateFrom.equals("SHA")) {
-            encoders.put(null, new org.springframework.security.crypto.password.MessageDigestPasswordEncoder("SHA-1"));
-        } else {
-            throw new RuntimeException("passwds.encryption.lazyUpgradeFrom="+migrateFrom+" is no valid encoding to upgrade from.");
-        }
-        
-        // supported encoders
-        encoders.put("bcrypt", new BCryptPasswordEncoder());
-        encoders.put("pbkdf2", new Pbkdf2PasswordEncoder());
-        // provided by bouncy castle dependency
-        encoders.put("scrypt", new SCryptPasswordEncoder());
-        encoders.put("argon2", new Argon2PasswordEncoder());
-
-        // just for testing
-        encoders.put("noop", org.springframework.security.crypto.password.NoOpPasswordEncoder.getInstance());
-        
-        String algorithm = WebloggerConfig.getProperty("passwds.encryption.algorithm");
-        
-        if (WebloggerConfig.getBooleanProperty("passwds.encryption.enabled")) {
-            
-            if ("SHA".equals(algorithm) || "MD5".equals(algorithm)) {
-                throw new RuntimeException("passwds.encryption.algorithm="+algorithm+" is outdated,"
-                        + " please set passwds.encryption.algorithm to 'bcrypt' for automatic lazy upgrade.");
-            }
-            
-            if (!encoders.containsKey(algorithm)) {
-                throw new RuntimeException("passwds.encryption.algorithm="+algorithm+" is not supported.");
-            }
-        } else {
-            log.warn("New passwords are stored in plain text!");
-            algorithm = "noop";
-        }
-        
-        log.info("Password Encryption Algorithm set to '" + algorithm + "'");
-        
-        return new DelegatingPasswordEncoder(algorithm, encoders);
+        // The password encoder, authentication providers and the form-login
+        // entry point are now defined as beans in SecurityConfig (Spring
+        // Security 6 Java configuration). Here we only cache a reference to the
+        // shared PasswordEncoder so User.resetPassword() can reuse it.
+        encoder = ctx.getBean(PasswordEncoder.class);
     }
 
 
