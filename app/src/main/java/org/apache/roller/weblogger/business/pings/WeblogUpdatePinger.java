@@ -23,9 +23,6 @@ import org.apache.commons.logging.LogFactory;
 import org.apache.roller.weblogger.config.PingConfig;
 import org.apache.roller.weblogger.pojos.PingTarget;
 import org.apache.roller.weblogger.pojos.Weblog;
-import org.apache.xmlrpc.XmlRpcException;
-import org.apache.xmlrpc.client.XmlRpcClient;
-import org.apache.xmlrpc.client.XmlRpcClientConfigImpl;
 
 import java.io.IOException;
 import java.net.MalformedURLException;
@@ -96,9 +93,8 @@ public final class WeblogUpdatePinger {
      * @param website            the website that changed (from which the ping originates)
      * @return the result message string sent by the server.
      * @throws IOException if an IOException occurs during the ping
-     * @throws XmlRpcException if the XML RPC client throws one
      */
-    public static PingResult sendPing(PingTarget pingTarget, Weblog website) throws IOException, XmlRpcException {
+    public static PingResult sendPing(PingTarget pingTarget, Weblog website) throws IOException {
         String websiteUrl = website.getAbsoluteURL();
         String pingTargetUrl = pingTarget.getPingUrl();
         Set<String> variantOptions = PingConfig.getVariantOptions(pingTargetUrl);
@@ -114,12 +110,9 @@ public final class WeblogUpdatePinger {
             LOGGER.debug("Executing ping to '" + pingTargetUrl + "' for website '" + websiteUrl + "' (" + website.getName() + ")" + (variantOptions.isEmpty() ? "" : " with variant options " + variantOptions));
         }
 
-        // Send the ping.
-        XmlRpcClientConfigImpl config = new XmlRpcClientConfigImpl();
-        config.setServerURL(new URL(pingTargetUrl));
-        XmlRpcClient client = new XmlRpcClient();
-        client.setConfig(config);
-        PingResult pingResult = parseResult(client.execute("weblogUpdates.ping", params.toArray()));
+        // XML-RPC weblog-update ping sending was removed during the Jakarta migration
+        // (apache-xmlrpc 3.x is abandoned and has no Jakarta build). The ping is a no-op.
+        PingResult pingResult = new PingResult(Boolean.FALSE, "XML-RPC ping support removed");
 
         if (LOGGER.isDebugEnabled()) {
             LOGGER.debug("Ping result is: " + pingResult);

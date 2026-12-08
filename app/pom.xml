@@ -33,10 +33,15 @@ limitations under the License.
     <packaging>war</packaging>
 
     <properties>
-        <servlet.version>4.0.1</servlet.version>
-        <jsp-api.version>2.2</jsp-api.version>
-        <java-activation.version>1.2.0</java-activation.version>
-        <jstl.version>1.2</jstl.version>
+        <servlet.version>6.1.0</servlet.version>
+        <jsp-api.version>4.0.0</jsp-api.version>
+        <jakarta-activation.version>2.1.4</jakarta-activation.version>
+        <jstl-api.version>3.0.2</jstl-api.version>
+        <glassfish-jstl.version>3.0.1</glassfish-jstl.version>
+        <jakarta-mail-api.version>2.1.5</jakarta-mail-api.version>
+        <angus-mail.version>2.0.5</angus-mail.version>
+        <jakarta-jaxb-api.version>4.0.5</jakarta-jaxb-api.version>
+        <jaxb-runtime.version>4.0.9</jaxb-runtime.version>
         <angular.version>1.7.8</angular.version>
         <ant.version>1.10.14</ant.version>
         <asm.version>9.6</asm.version>
@@ -50,75 +55,83 @@ limitations under the License.
         <guice.version>7.0.0</guice.version>
         <log4j2.version>2.22.1</log4j2.version>
         <lucene.version>9.9.1</lucene.version>
-        <oauth-core.version>20100527</oauth-core.version>
         <maven-war.version>3.4.0</maven-war.version>
         <maven-surefire.version>3.2.5</maven-surefire.version>
         <maven-antrun.version>1.0b3</maven-antrun.version>
         <rome.version>1.19.0</rome.version> <!-- locked in place since next version removes popono -->
         <slf4j.version>2.0.11</slf4j.version>
-        <spring.version>5.3.31</spring.version>
-        <spring.security.version>5.8.8</spring.security.version>
-        <struts.version>2.5.29</struts.version>
+        <spring.version>6.1.14</spring.version>
+        <spring.security.version>6.3.4</spring.security.version>
+        <struts.version>7.0.3</struts.version>
         <velocity.version>2.3</velocity.version>
         <webjars.version>1.6</webjars.version>
-        <ws-commons-util.version>1.0.2</ws-commons-util.version>
-        <xmlrpc-version>3.1.3</xmlrpc-version>
     </properties>
 
     <dependencies>
 
-        <!-- Java EE deps -->
+        <!-- Jakarta EE deps -->
 
         <dependency>
-            <groupId>javax.servlet</groupId>
-            <artifactId>javax.servlet-api</artifactId>
+            <groupId>jakarta.servlet</groupId>
+            <artifactId>jakarta.servlet-api</artifactId>
             <version>${servlet.version}</version>
             <scope>provided</scope>
         </dependency>
 
         <dependency>
-            <groupId>javax.servlet.jsp</groupId>
-            <artifactId>jsp-api</artifactId>
+            <groupId>jakarta.servlet.jsp</groupId>
+            <artifactId>jakarta.servlet.jsp-api</artifactId>
             <version>${jsp-api.version}</version>
             <scope>provided</scope>
         </dependency>
 
         <dependency>
-            <groupId>javax.servlet</groupId>
-            <artifactId>jstl</artifactId>
-            <version>${jstl.version}</version>
+            <groupId>jakarta.servlet.jsp.jstl</groupId>
+            <artifactId>jakarta.servlet.jsp.jstl-api</artifactId>
+            <version>${jstl-api.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.glassfish.web</groupId>
+            <artifactId>jakarta.servlet.jsp.jstl</artifactId>
+            <version>${glassfish-jstl.version}</version>
         </dependency>
 
         <dependency>
-            <groupId>javax.mail</groupId>
-            <artifactId>mail</artifactId>
-            <version>${java-mail.version}</version>
-            <scope>provided</scope>
-            <exclusions>
-                <exclusion>
-                    <groupId>javax.activation</groupId>
-                    <artifactId>activation</artifactId>
-                </exclusion>
-            </exclusions>
+            <groupId>jakarta.mail</groupId>
+            <artifactId>jakarta.mail-api</artifactId>
+            <version>${jakarta-mail-api.version}</version>
+            <!--
+              Compile scope (not provided): code such as MailUtil imports
+              jakarta.mail.* at compile time, and a servlet container such as
+              Tomcat 10 does not supply Jakarta Mail at runtime. The
+              implementation (angus-mail) is already bundled, so the API must be
+              on both the compile classpath and inside the war, otherwise
+              deployment fails with NoClassDefFoundError: jakarta/mail/Session.
+            -->
+        </dependency>
+        <dependency>
+            <groupId>org.eclipse.angus</groupId>
+            <artifactId>angus-mail</artifactId>
+            <version>${angus-mail.version}</version>
+            <scope>runtime</scope>
         </dependency>
 
         <dependency>
-            <groupId>com.sun.activation</groupId>
-            <artifactId>javax.activation</artifactId>
-            <version>${java-activation.version}</version>
+            <groupId>jakarta.activation</groupId>
+            <artifactId>jakarta.activation-api</artifactId>
+            <version>${jakarta-activation.version}</version>
         </dependency>
 
         <dependency>
-            <groupId>javax.xml.bind</groupId>
-            <artifactId>jaxb-api</artifactId>
-            <version>${jaxb.version}</version>
-            <exclusions>
-                <exclusion>
-                    <!--api is already in the javax.activation artifact-->
-                    <groupId>javax.activation</groupId>
-                    <artifactId>javax.activation-api</artifactId>
-                </exclusion>
-            </exclusions>
+            <groupId>jakarta.xml.bind</groupId>
+            <artifactId>jakarta.xml.bind-api</artifactId>
+            <version>${jakarta-jaxb-api.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.glassfish.jaxb</groupId>
+            <artifactId>jaxb-runtime</artifactId>
+            <version>${jaxb-runtime.version}</version>
+            <scope>runtime</scope>
         </dependency>
 
         <!-- Eclipselink JPA is the default JPA implementation used by
@@ -246,11 +259,12 @@ limitations under the License.
         </dependency>
 
         <!-- note: update head.jsp on webjar version change -->
-        <dependency>
-            <groupId>org.webjars</groupId>
-            <artifactId>webjars-servlet-2.x</artifactId>
-            <version>${webjars.version}</version>
-        </dependency>
+        <!--
+          webjars-servlet-2.x removed: it is built against javax.servlet and
+          fails to load on a Jakarta container (Tomcat 10). WebJar resources
+          under META-INF/resources/webjars/ are served automatically by the
+          Jakarta servlet container's default servlet at /webjars/*.
+        -->
 
         <dependency>
             <groupId>org.webjars</groupId>
@@ -375,48 +389,6 @@ limitations under the License.
             <version>${commons-lang3.version}</version>
         </dependency>
 
-        <dependency>
-            <groupId>org.apache.xmlrpc</groupId>
-            <artifactId>xmlrpc-common</artifactId>
-            <version>${xmlrpc-version}</version>
-        </dependency>
-
-        <dependency>
-            <groupId>org.apache.xmlrpc</groupId>
-            <artifactId>xmlrpc-client</artifactId>
-            <version>${xmlrpc-version}</version>
-        </dependency>
-
-        <dependency>
-            <groupId>org.apache.xmlrpc</groupId>
-            <artifactId>xmlrpc-server</artifactId>
-            <version>${xmlrpc-version}</version>
-            <exclusions>
-                <exclusion>
-                    <groupId>commons-logging</groupId>
-                    <artifactId>commons-logging</artifactId>
-                </exclusion>
-            </exclusions>
-        </dependency>
-
-        <dependency>
-            <groupId>org.apache.ws.commons.util</groupId>
-            <artifactId>ws-commons-util</artifactId>
-            <version>${ws-commons-util.version}</version>
-            <exclusions>
-                <exclusion>
-                    <groupId>xml-apis</groupId>
-                    <artifactId>xml-apis</artifactId>
-                </exclusion>
-                <!-- has a compile scope dependency to junit for some reason -->
-                <exclusion>
-                    <groupId>junit</groupId>
-                    <artifactId>junit</artifactId>
-                </exclusion>
-            </exclusions>
-        </dependency>
-
-
         <!-- Spring deps (needed only for Spring Security) -->
 
         <dependency>
@@ -452,18 +424,13 @@ limitations under the License.
 
         <dependency>
             <groupId>org.springframework.security</groupId>
-            <artifactId>spring-security-openid</artifactId>
+            <artifactId>spring-security-oauth2-client</artifactId>
             <version>${spring.security.version}</version>
-            <exclusions>
-                <exclusion>
-                    <groupId>com.google.inject</groupId>
-                    <artifactId>guice</artifactId>
-                </exclusion>
-                <exclusion>
-                    <groupId>commons-logging</groupId>
-                    <artifactId>commons-logging</artifactId>
-                </exclusion>
-            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-oauth2-jose</artifactId>
+            <version>${spring.security.version}</version>
         </dependency>
 
         <dependency>
@@ -504,9 +471,15 @@ limitations under the License.
         </dependency>
 
         <dependency>
+            <!--
+              4.0.0 targeted Struts 2.5 (com.opensymphony.xwork2) and fails to
+              load under Struts 7 (ClassNotFoundException on
+              com.opensymphony.xwork2.util.ValueStack). The 6.x line targets the
+              relocated org.apache.struts2 package introduced in Struts 6.
+            -->
             <groupId>com.jgeppert.struts2.bootstrap</groupId>
             <artifactId>struts2-bootstrap-plugin</artifactId>
-            <version>4.0.0</version>
+            <version>6.2.1</version>
         </dependency>
 
         <dependency>
@@ -520,27 +493,6 @@ limitations under the License.
                     <artifactId>commons-logging</artifactId>
                 </exclusion>
             </exclusions>
-        </dependency>
-
-        <!-- todo: remove/replace propono -->
-        <dependency>
-            <groupId>com.rometools</groupId>
-            <artifactId>rome-propono</artifactId>
-            <version>${rome.version}</version>
-            <scope>compile</scope>
-            <exclusions>
-                <exclusion>
-                    <groupId>commons-logging</groupId>
-                    <artifactId>commons-logging</artifactId>
-                </exclusion>
-            </exclusions>
-        </dependency>
-
-        <dependency>
-            <groupId>net.oauth.core</groupId>
-            <artifactId>oauth-provider</artifactId>
-            <scope>compile</scope>
-            <version>${oauth-core.version}</version>
         </dependency>
 
         <dependency>

@@ -20,8 +20,8 @@ package org.apache.roller.weblogger.config;
 public enum AuthMethod {
     ROLLERDB("db"),
     LDAP("ldap"),
-    OPENID("openid"),
-    DB_OPENID("db-openid"),
+    OIDC("oidc"),
+    DB_OIDC("db-oidc"),
     CMA("cma");
 
     private final String propertyName;
@@ -39,6 +39,13 @@ public enum AuthMethod {
             if (test.getPropertyName().equals(propertyName)) {
                 return test;
             }
+        }
+        // backward compatibility: OpenID 2.0 was replaced by OpenID Connect (OIDC)
+        if ("openid".equals(propertyName)) {
+            return OIDC;
+        }
+        if ("db-openid".equals(propertyName)) {
+            return DB_OIDC;
         }
         throw new IllegalArgumentException("Unknown authentication.method property value: "
                 + propertyName + " defined in Roller properties file.");

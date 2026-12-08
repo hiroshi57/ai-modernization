@@ -21,15 +21,16 @@ package org.apache.roller.weblogger.util;
 import java.io.IOException;
 import java.io.StringReader;
 import java.net.MalformedURLException;
+import java.net.URI;
 import java.net.URL;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import org.apache.commons.httpclient.HttpClient;
-import org.apache.commons.httpclient.HttpMethod;
-import org.apache.commons.httpclient.HttpStatus;
-import org.apache.commons.httpclient.methods.PostMethod;
 import org.apache.commons.text.StringEscapeUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.logging.Log;
@@ -119,50 +120,57 @@ public class Trackback {
         
         LOG.debug("query string - " + queryString);
         
-        // prepare http request
-        HttpClient client = new HttpClient();
-        client.setConnectionTimeout(45 * RollerConstants.SEC_IN_MS);
-        HttpMethod method = new PostMethod(trackbackURL);
-        method.setQueryString(queryString);
-        
+        // prepare http request: the trackback parameters are sent as a
+        // form-urlencoded POST body (what PostMethod.setQueryString did here)
+        Duration timeout = Duration.ofMillis(45L * RollerConstants.SEC_IN_MS);
+        HttpClient client = HttpClient.newBuilder()
+                .connectTimeout(timeout)
+                .build();
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(trackbackURL))
+                .timeout(timeout)
+                .header("Content-Type", "application/x-www-form-urlencoded")
+                .POST(HttpRequest.BodyPublishers.ofString(queryString, StandardCharsets.UTF_8))
+                .build();
+
         try {
             // execute trackback
-            int statusCode = client.executeMethod(method);
-            
-            // read response
-            byte[] response = method.getResponseBody();
-            String responseString = Utilities.escapeHTML(new String(response, StandardCharsets.UTF_8));
-            
-            LOG.debug("result = " + statusCode + " " + method.getStatusText());
+            HttpResponse<String> response =
+                    client.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+            int statusCode = response.statusCode();
+            String responseBody = response.body();
+            String responseString = Utilities.escapeHTML(responseBody);
+
+            LOG.debug("result = " + statusCode);
             LOG.debug("response:\n" + responseString);
-            
-            if(statusCode == HttpStatus.SC_OK) {
+
+            if (statusCode == 200) {
                 // trackback request succeeded, message will give details
                 try {
-                    messages = parseTrackbackResponse(new String(response, StandardCharsets.UTF_8), messages);
+                    messages = parseTrackbackResponse(responseBody, messages);
                 } catch (Exception e) {
                     // Cannot parse response, indicates failure
                     messages.addError("weblogEdit.trackbackErrorParsing", responseString);
                 }
-            } else if(statusCode == HttpStatus.SC_NOT_FOUND) {
+            } else if (statusCode == 404) {
                 // 404, invalid trackback url
                 messages.addError("weblogEdit.trackbackError404");
             } else {
                 // some other kind of error with url, like 500, 403, etc
-                // just provide a generic error message and give the http response text
                 messages.addError("weblogEdit.trackbackErrorResponse",
-                        new String[] {""+statusCode, method.getStatusText()});
+                        new String[] {"" + statusCode, ""});
             }
-            
+
         } catch (IOException e) {
             // some kind of transport error sending trackback post
             LOG.debug("Error sending trackback", e);
             messages.addError("weblogEdit.trackbackErrorTransport");
-        } finally {
-            // release used connection
-            method.releaseConnection();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            LOG.debug("Interrupted while sending trackback", e);
+            messages.addError("weblogEdit.trackbackErrorTransport");
         }
-        
+
         return messages;
     }
     
