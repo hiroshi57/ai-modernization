@@ -18,8 +18,12 @@
 
 package org.apache.roller.weblogger.ui.struts2.core;
 
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import org.apache.roller.weblogger.config.AuthMethod;
 import org.apache.roller.weblogger.config.WebloggerConfig;
+import org.apache.roller.weblogger.ui.core.security.RollerClientRegistrationRepository;
 import org.apache.roller.weblogger.ui.struts2.util.UIAction;
 import org.apache.struts2.convention.annotation.AllowedMethods;
 
@@ -59,6 +63,23 @@ public class Login extends UIAction {
 
     public String getAuthMethod() {
         return authMethod.name();
+    }
+
+    /**
+     * Configured OpenID Connect providers as an ordered map of registration id
+     * to display name, used to render the "sign in with ..." buttons on the
+     * login page. Reads only configuration (no provider discovery), so it is
+     * safe to call while rendering the page.
+     */
+    public Map<String, String> getOidcProviders() {
+        if (!RollerClientRegistrationRepository.oidcEnabled()) {
+            return Collections.emptyMap();
+        }
+        Map<String, String> providers = new LinkedHashMap<>();
+        for (String id : RollerClientRegistrationRepository.configuredProviderIds().keySet()) {
+            providers.put(id, WebloggerConfig.getProperty("oidc." + id + ".client-name", id));
+        }
+        return providers;
     }
 
     @Override
