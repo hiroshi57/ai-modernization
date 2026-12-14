@@ -36,7 +36,7 @@
     <s:if test="actionName == 'createUser'">
         <s:text name="userAdmin.addInstructions"/>
     </s:if>
-    <s:if test="authMethod == 'DB_OPENID'">
+    <s:if test="authMethod == 'DB_OIDC'">
          <s:text name="userAdmin.noPasswordForOpenID"/>
     </s:if>
 </p>
@@ -68,13 +68,13 @@
                  label="%{getText('userSettings.fullname')}"
                  tooltip="%{getText('userAdmin.tip.fullName')}" />
 
-    <s:if test="authMethod == 'ROLLERDB' || authMethod == 'DB_OPENID'">
+    <s:if test="authMethod == 'ROLLERDB' || authMethod == 'DB_OIDC'">
         <s:password name="bean.password" size="30" maxlength="30" onkeyup="formChanged()"
                      label="%{getText('userSettings.password')}"
                      tooltip="%{getText('userAdmin.tip.password')}" />
     </s:if>
 
-    <s:if test="authMethod == 'OPENID' || authMethod == 'DB_OPENID'">
+    <s:if test="authMethod == 'OIDC' || authMethod == 'DB_OIDC'">
         <s:textfield name="bean.openIdUrl" size="30" maxlength="255" id="f_openid_identifier"
                      label="%{getText('userSettings.openIdUrl')}"
                      tooltip="%{getText('userAdmin.tip.openIdUrl')}" />
