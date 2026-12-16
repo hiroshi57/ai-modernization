@@ -37,13 +37,15 @@ import org.apache.roller.weblogger.util.RollerMessages;
 import org.apache.roller.weblogger.util.RollerMessages.RollerMessage;
 import org.apache.roller.weblogger.util.Utilities;
 import org.apache.struts2.interceptor.validation.SkipValidation;
+import org.apache.struts2.action.UploadedFilesAware;
+import org.apache.struts2.dispatcher.multipart.UploadedFile;
 
 /**
  * Adds a new media file.
  */
 @SuppressWarnings("serial")
 // TODO: make this work @AllowedMethods({"execute","save"})
-public class MediaFileAdd extends MediaFileBase {
+public class MediaFileAdd extends MediaFileBase implements UploadedFilesAware {
 
     private static final Log log = LogFactory.getLog(MediaFileAdd.class);
     private MediaFileBean bean = new MediaFileBean();
@@ -260,6 +262,25 @@ public class MediaFileAdd extends MediaFileBase {
 
     public void setDirectory(MediaFileDirectory directory) {
         this.directory = directory;
+    }
+
+    /**
+     * Struts 7 replaced the name-matched fileUpload interceptor with the
+     * actionFileUpload interceptor, which hands every uploaded file to this
+     * single callback. This action has one multi-file input ("uploadedFiles"),
+     * so the list maps directly onto the arrays the rest of the action reads.
+     */
+    @Override
+    public void withUploadedFiles(List<UploadedFile> files) {
+        this.uploadedFiles = new File[files.size()];
+        this.uploadedFilesContentType = new String[files.size()];
+        this.uploadedFilesFileName = new String[files.size()];
+        for (int i = 0; i < files.size(); i++) {
+            UploadedFile uf = files.get(i);
+            this.uploadedFiles[i] = (File) uf.getContent();
+            this.uploadedFilesContentType[i] = uf.getContentType();
+            this.uploadedFilesFileName[i] = uf.getOriginalName();
+        }
     }
 
     public File[] getUploadedFiles() {

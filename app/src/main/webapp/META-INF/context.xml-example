@@ -22,7 +22,7 @@ If you'd like to use Tomcat provided datasource and/or mail sessions then:
        for the SMTP server and account you're using.  Properties defined here:
        https://javamail.java.net/nonav/docs/api/com/sun/mail/smtp/package-summary.html
   -->
-  <!--Resource name="mail/Session" auth="Container" type="javax.mail.Session" 
+  <!--Resource name="mail/Session" auth="Container" type="jakarta.mail.Session" 
             mail.transport.protocol="smtp"
             mail.smtp.host="smtp.gmail.com"
             mail.smtp.port="465"

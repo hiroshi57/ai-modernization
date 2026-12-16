@@ -33,35 +33,30 @@
     }
 %>
 
-    <s:if test="authMethod == 'OPENID' || authMethod == 'DB_OPENID'">
+    <s:if test="authMethod == 'OIDC' || authMethod == 'DB_OIDC'">
 
+        <div class="form-group">
+            <legend><s:text name="loginPage.oidcPrompt"/></legend>
+        </div>
 
-        <form method="post" id="loginOpenIDForm" class="form-horizontal"
-              action="/roller/roller_j_openid_security_check" onsubmit="saveOpenidIdentifier(this)">
-
-            <div class="form-group">
-                <legend><s:text name="loginPage.openIdPrompt"/></legend>
-            </div>
-
-            <div class="form-group">
-                <label for="openid_identifier"><s:text name="loginPage.openID"/></label>
-                <input class="form-control" type="text" name="openid_identifier" id="openid_identifier"/>
-            </div>
-
-            <button type="submit" name="submit" id="submit" class="btn btn-primary"
-                value="<s:text name='loginPage.loginOpenID'/>"></button>
-
-        </form>
+        <div class="form-group">
+            <s:iterator value="oidcProviders">
+                <s:url var="oidcLoginUrl" value="/oauth2/authorization/%{key}"/>
+                <s:a href="%{#oidcLoginUrl}" cssClass="btn btn-primary" cssStyle="margin:0 6px 6px 0;">
+                    <s:text name="loginPage.oidcLogin"/>&#160;<s:property value="value"/>
+                </s:a>
+            </s:iterator>
+        </div>
 
     </s:if>
 
-    <s:if test="authMethod != 'OPENID'">
+    <s:if test="authMethod != 'OIDC'">
 
         <form method="post" id="loginForm" class="form-horizontal"
               action="<c:url value="<%= securityCheckUrl %>"/>" onsubmit="saveUsername(this)">
 
             <div class="form-group">
-                <s:if test="authMethod == 'DB_OPENID'">
+                <s:if test="authMethod == 'DB_OIDC'">
                     <legend><s:text name="loginPage.openIdHybridPrompt"/></legend>
                 </s:if>
 
@@ -102,30 +97,7 @@
     </s:if>
 
 <script>
-    <s:if test="authMethod == 'OPENID' || authMethod == 'DB_OPENID'">
-    function focusToOpenidForm() {
-        return (document.getElementById && document.getElementById("j_username") === null) ||
-                getCookie("favorite_authentication_method") !== "username";
-    }
-
-    if (document.getElementById) {
-        if (document.getElementById && getCookie("openid_identifier") !== null) {
-            document.getElementById("openid_identifier").value = getCookie("openid_identifier");
-        }
-        if (focusToOpenidForm()) {
-            document.getElementById("openid_identifier").focus();
-        }
-    }
-
-    function saveOpenidIdentifier(theForm) {
-        var expires = new Date();
-        expires.setTime(expires.getTime() + 24 * 30 * 60 * 60 * 1000); // sets it for approx 30 days.
-        setCookie("openid_identifier", theForm.openid_identifier.value, expires);
-        setCookie("favorite_authentication_method", "openid");
-    }
-    </s:if>
-
-    <s:if test="authMethod != 'OPENID'">
+    <s:if test="authMethod != 'OIDC'">
     function focusToUsernamePasswordForm() {
         return (document.getElementById && document.getElementById("openid_identifier") === null) ||
                 getCookie("favorite_authentication_method") === "username";

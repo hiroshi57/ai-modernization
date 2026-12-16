@@ -73,15 +73,15 @@
             <p><s:text name="userRegister.tip.openid.disabled" /></p>
         </s:if>
 
-        <s:if test="authMethod == 'DB_OPENID'">
+        <s:if test="authMethod == 'DB_OIDC'">
             <p><s:text name="userRegister.tip.openid.hybrid" /></p>
         </s:if>
 
-        <s:if test="authMethod == 'OPENID'">
+        <s:if test="authMethod == 'OIDC'">
             <p><s:text name="userRegister.tip.openid.only" /></p>
         </s:if>
 
-        <s:if test="authMethod == 'ROLLERDB' || authMethod == 'DB_OPENID'">
+        <s:if test="authMethod == 'ROLLERDB' || authMethod == 'DB_OIDC'">
 
             <s:password label="%{getText('userSettings.password')}"
                          tooltip="%{getText('userRegister.tip.password')}"
@@ -100,7 +100,7 @@
             <s:hidden name="bean.passwordConfirm" />
         </s:else>
 
-        <s:if test="authMethod == 'OPENID' || authMethod == 'DB_OPENID'">
+        <s:if test="authMethod == 'OIDC' || authMethod == 'DB_OIDC'">
 
             <s:textfield label="%{getText('userSettings.openIdUrl')}"
                          tooltip="%{getText('userRegister.tip.openIdUrl')}"
@@ -156,11 +156,11 @@
             userName = document.register['bean.userName'].value;
         }
 
-        if (authMethod === "ROLLERDB" || authMethod === "DB_OPENID") {
+        if (authMethod === "ROLLERDB" || authMethod === "DB_OIDC") {
             passwordText    = document.register['bean.passwordText'].value;
             passwordConfirm = document.register['bean.passwordConfirm'].value;
         }
-        if (authMethod === "OPENID" || authMethod === "DB_OPENID") {
+        if (authMethod === "OIDC" || authMethod === "DB_OIDC") {
             openIdUrl = document.register['bean.openIdUrl'].value;
         }
 
@@ -168,9 +168,9 @@
             if (emailAddress) disabled = false;
         } else if (authMethod === "ROLLERDB") {
             if (emailAddress && userName && passwordText && passwordConfirm) disabled = false;
-        } else if (authMethod === "OPENID") {
+        } else if (authMethod === "OIDC") {
             if (emailAddress && openIdUrl) disabled = false;
-        } else if (authMethod === "DB_OPENID") {
+        } else if (authMethod === "DB_OIDC") {
             if (emailAddress && ((passwordText && passwordConfirm) || (openIdUrl)) ) disabled = false;
         }
 
