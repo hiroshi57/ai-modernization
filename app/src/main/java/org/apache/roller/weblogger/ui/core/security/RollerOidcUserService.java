@@ -163,11 +163,8 @@ public class RollerOidcUserService implements OAuth2UserService<OidcUserRequest,
                     "OIDC auto-provisioning is disabled; no Roller account exists for " + oidcSubject);
         }
 
+        requireProvisionableEmail(oidcUser, username);
         String email = oidcUser.getEmail();
-        if (email == null || email.isBlank()) {
-            throw new OAuth2AuthenticationException(new OAuth2Error("missing_email"),
-                    "OIDC provider did not supply an email address for " + username);
-        }
 
         String fullName = oidcUser.getFullName();
         if (fullName == null || fullName.isBlank()) {
@@ -199,6 +196,24 @@ public class RollerOidcUserService implements OAuth2UserService<OidcUserRequest,
 
         log.info("Auto-provisioned OIDC user '" + username + "' (subject: " + oidcSubject + ")");
         return user;
+    }
+
+    /**
+     * Auto-provisioning requires the provider to supply a verified email, so a
+     * new account is never created from an address the user has not proven they
+     * control. This mirrors the verified-email requirement already enforced
+     * when linking to an existing account. Package-private for testing.
+     */
+    static void requireProvisionableEmail(OidcUser oidcUser, String username) {
+        String email = oidcUser.getEmail();
+        if (email == null || email.isBlank()) {
+            throw new OAuth2AuthenticationException(new OAuth2Error("missing_email"),
+                    "OIDC provider did not supply an email address for " + username);
+        }
+        if (!Boolean.TRUE.equals(oidcUser.getEmailVerified())) {
+            throw new OAuth2AuthenticationException(new OAuth2Error("email_not_verified"),
+                    "OIDC provider did not assert a verified email address for " + username);
+        }
     }
 
     private String usernameOf(OidcUser oidcUser) {
