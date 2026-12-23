@@ -22,10 +22,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.regex.Matcher;
@@ -49,8 +47,6 @@ final class StrutsSources {
     private static final Pattern FIELD = Pattern.compile(
             "<(?:s:(?:textfield|password|hidden|checkbox|checkboxlist|select|radio|textarea|file)|input|select|textarea)"
             + "\\b[^>]*?\\sname=\"([\\w.]+)\"", Pattern.DOTALL);
-    private static final Pattern URL = Pattern.compile(
-            "<s:url\\b[^>]*?\\saction=\"(\\w+)[^\"]*\"[^>]*(?<!/)>(.*?)</s:url>", Pattern.DOTALL);
     private static final Pattern PARAM = Pattern.compile("<s:param\\s+name=\"([\\w.]+)\"");
 
     private StrutsSources() {
@@ -72,66 +68,34 @@ final class StrutsSources {
         return found;
     }
 
-    /** Roller's own actions in struts.xml: action name to element. */
-    static Map<String, Element> actions() throws Exception {
-        Map<String, Element> actions = new LinkedHashMap<>();
-        for (Element action : elements(parse(RESOURCES.resolve("struts.xml")).getDocumentElement(), "action")) {
-            if (action.getAttribute("class").startsWith("org.apache.roller")) {
-                actions.put(action.getAttribute("name"), action);
-            }
-        }
-        return actions;
-    }
-
+    /** Roller's own action classes in struts.xml. */
     static Set<Class<?>> actionClasses() throws Exception {
         Set<Class<?>> classes = new LinkedHashSet<>();
-        for (Element action : actions().values()) {
-            classes.add(Class.forName(action.getAttribute("class")));
+        for (Element action : elements(parse(RESOURCES.resolve("struts.xml")).getDocumentElement(), "action")) {
+            if (action.getAttribute("class").startsWith("org.apache.roller")) {
+                classes.add(Class.forName(action.getAttribute("class")));
+            }
         }
         return classes;
     }
 
-    /** Tiles definition name to the JSPs that it puts together. */
-    static Map<String, List<Path>> tiles() throws Exception {
-        Map<String, List<Path>> tiles = new LinkedHashMap<>();
-        for (Element definition : elements(parse(WEBAPP.resolve("WEB-INF/tiles.xml")).getDocumentElement(), "definition")) {
-            List<Path> jsps = elements(definition, "put-attribute").stream()
-                    .map(attribute -> attribute.getAttribute("value"))
-                    .filter(value -> value.endsWith(".jsp"))
-                    .map(value -> WEBAPP.resolve(value.substring(1)))
-                    .collect(Collectors.toList());
-            tiles.put(definition.getAttribute("name"), jsps);
-        }
-        return tiles;
-    }
-
-    /** Names of the form fields on the pages that an action renders. */
-    static Set<String> fieldNames(Element action, Map<String, List<Path>> tiles) throws Exception {
+    /**
+     * Names of all form fields and link parameters on any page. A page can post
+     * to an action other than the one that renders it, and scripts change form
+     * targets, so the names are not tied to one action.
+     */
+    static Set<String> parameterNames() throws Exception {
         Set<String> names = new TreeSet<>();
-        for (Element result : elements(action, "result")) {
-            for (Path jsp : tiles.getOrDefault(result.getTextContent().trim(), List.of())) {
-                Matcher field = FIELD.matcher(Files.readString(jsp));
-                while (field.find()) {
-                    names.add(field.group(1));
+        for (Path jsp : jsps()) {
+            String page = Files.readString(jsp);
+            for (Pattern pattern : List.of(FIELD, PARAM)) {
+                Matcher matcher = pattern.matcher(page);
+                while (matcher.find()) {
+                    names.add(matcher.group(1));
                 }
             }
         }
         return names;
-    }
-
-    /** Names of the parameters that links on any page pass on: action name to parameter names. */
-    static Map<String, Set<String>> linkParameters() throws Exception {
-        Map<String, Set<String>> parameters = new LinkedHashMap<>();
-        for (Path jsp : jsps()) {
-            Matcher url = URL.matcher(Files.readString(jsp));
-            while (url.find()) {
-                Matcher param = PARAM.matcher(url.group(2));
-                while (param.find()) {
-                    parameters.computeIfAbsent(url.group(1), key -> new TreeSet<>()).add(param.group(1));
-                }
-            }
-        }
-        return parameters;
     }
 
     private static List<Path> jsps() throws Exception {

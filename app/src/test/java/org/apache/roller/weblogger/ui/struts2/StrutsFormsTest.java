@@ -23,7 +23,6 @@ import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
 import java.util.TreeSet;
@@ -56,37 +55,29 @@ class StrutsFormsTest {
             "folder.name");
 
     @Test
-    void formFieldsReachTheirAction() throws Exception {
-        var tiles = StrutsSources.tiles();
-        List<String> rejected = new ArrayList<>();
-        int checked = 0;
-        for (Element action : StrutsSources.actions().values()) {
-            for (String field : StrutsSources.fieldNames(action, tiles)) {
-                checked++;
-                collectRejected(action, field, rejected);
+    void submittedValuesReachTheActions() throws Exception {
+        Set<String> parameters = StrutsSources.parameterNames();
+        assertTrue(parameters.size() > 120, "Only " + parameters.size() + " names found, the scan is broken");
+        // sent by the activation link in the registration mail
+        parameters.add("activationCode");
+        List<String> dropped = new ArrayList<>();
+        for (Class<?> type : StrutsSources.actionClasses()) {
+            for (String parameter : parameters) {
+                if (!accepts(type, parameter)) {
+                    dropped.add(type.getSimpleName() + " drops " + parameter);
+                }
             }
         }
-        assertTrue(checked > 200, "Only " + checked + " form fields found, the scan is broken");
-        assertEquals(List.of(), rejected);
+        assertEquals(List.of(), dropped);
     }
 
     @Test
-    void linkParametersReachTheirAction() throws Exception {
-        Map<String, Element> actions = StrutsSources.actions();
-        List<String> rejected = new ArrayList<>();
-        int checked = 0;
-        for (Map.Entry<String, Set<String>> link : StrutsSources.linkParameters().entrySet()) {
-            Element action = actions.get(link.getKey());
-            if (action == null) {
-                continue;
-            }
-            for (String parameter : link.getValue()) {
-                checked++;
-                collectRejected(action, parameter, rejected);
-            }
-        }
-        assertTrue(checked > 20, "Only " + checked + " link parameters found, the scan is broken");
-        assertEquals(List.of(), rejected);
+    void interceptorsForUploadsAndCheckboxesAreActive() throws Exception {
+        Element root = StrutsSources.parse(StrutsSources.RESOURCES.resolve("struts.xml")).getDocumentElement();
+        Set<String> active = StrutsSources.elements(root, "interceptor-ref").stream()
+                .map(reference -> reference.getAttribute("name"))
+                .collect(Collectors.toSet());
+        assertTrue(active.containsAll(Set.of("actionFileUpload", "checkbox", "params", "chain")), active.toString());
     }
 
     @Test
@@ -132,13 +123,6 @@ class StrutsFormsTest {
         // read by the convention plugin, which is not part of the core constants
         unknown.remove("struts.convention.action.includeJars");
         assertEquals(Set.of(), unknown);
-    }
-
-    private static void collectRejected(Element action, String parameter, List<String> rejected) throws Exception {
-        Class<?> type = Class.forName(action.getAttribute("class"));
-        if (!accepts(type, parameter)) {
-            rejected.add(action.getAttribute("name") + ": " + type.getSimpleName() + " drops " + parameter);
-        }
     }
 
     /** False if the action has a property for the parameter that Struts would not set. */

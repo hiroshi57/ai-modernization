@@ -111,9 +111,6 @@ public interface URLStrategy {
     String getWeblogSearchPageURLTemplate(Weblog weblog);
 
     
-    String getXmlrpcURL(boolean absolute);
-    
-    
     String getAtomProtocolURL(boolean absolute);
     
     

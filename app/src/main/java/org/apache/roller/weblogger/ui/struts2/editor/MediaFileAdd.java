@@ -230,6 +230,9 @@ public class MediaFileAdd extends MediaFileBase implements UploadedFilesAware {
                 this.pageTitle = "mediaFileAddSuccess.title";
                 return SUCCESS;
             }
+
+            // Struts 7 drops empty files before they get here
+            addError("mediaFileAdd.nothingReceived");
         }
         return INPUT;
     }
