@@ -46,6 +46,9 @@
                     <s:text name="loginPage.oidcLogin"/>&#160;<s:property value="value"/>
                 </s:a>
             </s:iterator>
+            <s:if test="oidcProviders.isEmpty()">
+                <p><s:text name="loginPage.oidcNoProvider"/></p>
+            </s:if>
         </div>
 
     </s:if>
