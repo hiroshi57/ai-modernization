@@ -104,19 +104,18 @@ limitations under the License.
             <artifactId>jakarta.mail-api</artifactId>
             <version>${jakarta-mail-api.version}</version>
             <!--
-              Compile scope (not provided): code such as MailUtil imports
-              jakarta.mail.* at compile time, and a servlet container such as
-              Tomcat 10 does not supply Jakarta Mail at runtime. The
-              implementation (angus-mail) is already bundled, so the API must be
-              on both the compile classpath and inside the war, otherwise
-              deployment fails with NoClassDefFoundError: jakarta/mail/Session.
+              Provided, as in 6.1.3: the install guide has the administrator put
+              the mail jars in Tomcat's lib directory. Bundling them as well
+              makes the container and the webapp load two copies, and the
+              default JNDI mail session (mail/Session) can no longer be looked up.
             -->
+            <scope>provided</scope>
         </dependency>
         <dependency>
             <groupId>org.eclipse.angus</groupId>
             <artifactId>angus-mail</artifactId>
             <version>${angus-mail.version}</version>
-            <scope>runtime</scope>
+            <scope>provided</scope>
         </dependency>
 
         <dependency>
@@ -135,6 +134,13 @@ limitations under the License.
             <artifactId>jaxb-runtime</artifactId>
             <version>${jaxb-runtime.version}</version>
             <scope>runtime</scope>
+            <exclusions>
+                <!-- comes with the mail jars in the container's lib directory -->
+                <exclusion>
+                    <groupId>org.eclipse.angus</groupId>
+                    <artifactId>angus-activation</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
 
         <!-- Eclipselink JPA is the default JPA implementation used by
