@@ -21,11 +21,14 @@ import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.apache.roller.weblogger.TestUtils;
 import org.apache.roller.weblogger.pojos.User;
+import org.apache.roller.weblogger.business.startup.WebloggerStartup;
 import org.apache.roller.weblogger.pojos.Weblog;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.sql.Connection;
+import java.sql.Statement;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -228,6 +231,35 @@ public class WeblogTest  {
         
         log.info("END");
     }
-    
-}
 
+    /**
+     * Databases of older versions still hold update ping settings. They refer
+     * to the weblog, so it can only be removed together with them.
+     */
+    @Test
+    public void testRemoveWeblogWithStoredPings() throws Exception {
+        Weblog weblog = TestUtils.setupWeblog("pingWeblog", testUser);
+        TestUtils.endSession(true);
+        String id = weblog.getId();
+        execute("insert into pingtarget (id, name, pingurl) values ('pt1', 'old', 'http://localhost/')");
+        execute("insert into autoping (id, websiteid, pingtargetid) values ('ap1', '" + id + "', 'pt1')");
+        execute("insert into pingqueueentry (id, entrytime, pingtargetid, websiteid, attempts)"
+                + " values ('pq1', current_timestamp, 'pt1', '" + id + "', 0)");
+        try {
+            TestUtils.teardownWeblog(id);
+            TestUtils.endSession(true);
+            assertNull(WebloggerFactory.getWeblogger().getWeblogManager().getWeblog(id));
+            assertEquals(0, execute("delete from autoping where id = 'ap1'"));
+            assertEquals(0, execute("delete from pingqueueentry where id = 'pq1'"));
+        } finally {
+            execute("delete from pingtarget where id = 'pt1'");
+        }
+    }
+
+    private static int execute(String sql) throws Exception {
+        try (Connection connection = WebloggerStartup.getDatabaseProvider().getConnection();
+                Statement statement = connection.createStatement()) {
+            return statement.executeUpdate(sql);
+        }
+    }
+}
