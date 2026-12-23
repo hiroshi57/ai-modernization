@@ -30,6 +30,7 @@ import org.apache.roller.weblogger.util.cache.CacheManager;
 import org.apache.struts2.action.ServletResponseAware;
 import org.apache.struts2.convention.annotation.AllowedMethods;
 import org.apache.struts2.interceptor.validation.SkipValidation;
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -157,6 +158,7 @@ public class FolderEdit extends UIAction implements ServletResponseAware {
         return actionName.equals("folderAdd");
     }
 
+    @StrutsParameter(depth = 1)
     public FolderBean getBean() {
         return bean;
     }
@@ -169,6 +171,7 @@ public class FolderEdit extends UIAction implements ServletResponseAware {
         return folderId;
     }
 
+    @StrutsParameter
     public void setFolderId(String folderId) {
         this.folderId = folderId;
     }

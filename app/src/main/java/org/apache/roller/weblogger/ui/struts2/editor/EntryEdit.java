@@ -59,6 +59,7 @@ import org.apache.roller.weblogger.util.Trackback;
 import org.apache.roller.weblogger.util.TrackbackNotAllowedException;
 import org.apache.struts2.convention.annotation.AllowedMethods;
 import org.apache.struts2.interceptor.validation.SkipValidation;
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 
 /**
  * Edit a new or existing entry.
@@ -311,6 +312,7 @@ public final class EntryEdit extends UIAction {
         return INPUT;
     }
 
+    @StrutsParameter(depth = 1)
     public EntryBean getBean() {
         return bean;
     }
@@ -363,6 +365,7 @@ public final class EntryEdit extends UIAction {
         return trackbackUrl;
     }
 
+    @StrutsParameter
     public void setTrackbackUrl(String trackbackUrl) {
         this.trackbackUrl = trackbackUrl;
     }

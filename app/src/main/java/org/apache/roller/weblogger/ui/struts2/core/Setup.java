@@ -29,6 +29,7 @@ import org.apache.roller.weblogger.pojos.RuntimeConfigProperty;
 import org.apache.roller.weblogger.pojos.Weblog;
 import org.apache.roller.weblogger.ui.struts2.util.UIAction;
 import org.apache.struts2.convention.annotation.AllowedMethods;
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 
 
 /**
@@ -133,6 +134,7 @@ public class Setup extends UIAction {
         return frontpageBlog;
     }
 
+    @StrutsParameter
     public void setFrontpageBlog(String frontpageBlog) {
         this.frontpageBlog = frontpageBlog;
     }
@@ -141,6 +143,7 @@ public class Setup extends UIAction {
         return aggregated;
     }
 
+    @StrutsParameter
     public void setAggregated(Boolean aggregated) {
         this.aggregated = aggregated;
     }

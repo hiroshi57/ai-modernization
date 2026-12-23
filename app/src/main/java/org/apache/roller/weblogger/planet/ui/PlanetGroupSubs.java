@@ -29,6 +29,7 @@ import org.apache.roller.planet.pojos.Subscription;
 import org.apache.roller.weblogger.business.WebloggerFactory;
 import org.apache.roller.weblogger.pojos.GlobalPermission;
 import org.apache.struts2.action.ServletRequestAware;
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.*;
@@ -69,6 +70,7 @@ public class PlanetGroupSubs extends PlanetUIAction implements ServletRequestAwa
 
     @Override
     public void withServletRequest(HttpServletRequest request) {
+        super.withServletRequest(request);
         if (request.getParameter("createNew") != null) {
             group = new PlanetGroup();
         } else {
@@ -301,6 +303,7 @@ public class PlanetGroupSubs extends PlanetUIAction implements ServletRequestAwa
         return subs;
     }
 
+    @StrutsParameter(depth = 1)
     public PlanetGroup getGroup() {
         return group;
     }
@@ -313,6 +316,7 @@ public class PlanetGroupSubs extends PlanetUIAction implements ServletRequestAwa
         return subUrl;
     }
 
+    @StrutsParameter
     public void setSubUrl(String subUrl) {
         this.subUrl = subUrl;
     }
@@ -331,6 +335,7 @@ public class PlanetGroupSubs extends PlanetUIAction implements ServletRequestAwa
         return createNew;
     }
 
+    @StrutsParameter
     public void setCreateNew(boolean createNew) {
         // no op
     }

@@ -25,6 +25,7 @@ import org.apache.roller.weblogger.business.WebloggerFactory;
 import org.apache.roller.weblogger.pojos.MediaFile;
 import org.apache.struts2.convention.annotation.AllowedMethods;
 import org.apache.struts2.interceptor.validation.SkipValidation;
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 
 /**
  * Action class for choosing image dimensions.
@@ -58,6 +59,7 @@ public class MediaFileImageDim extends MediaFileBase {
         return SUCCESS;
     }
 
+    @StrutsParameter(depth = 1)
     public MediaFileBean getBean() {
         return bean;
     }

@@ -40,6 +40,7 @@ import org.apache.roller.weblogger.util.MailUtil;
 import org.apache.struts2.convention.annotation.AllowedMethods;
 import org.apache.struts2.action.ServletRequestAware;
 import org.apache.struts2.interceptor.validation.SkipValidation;
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 
 
 /**
@@ -439,9 +440,11 @@ public class Register extends UIAction implements ServletRequestAware {
 
     @Override
     public void withServletRequest(HttpServletRequest servletRequest) {
+        super.withServletRequest(servletRequest);
         this.servletRequest = servletRequest;
     }
     
+    @StrutsParameter(depth = 1)
     public ProfileBean getBean() {
         return bean;
     }
@@ -462,6 +465,7 @@ public class Register extends UIAction implements ServletRequestAware {
         return activationCode;
     }
 
+    @StrutsParameter
     public void setActivationCode(String activationCode) {
         this.activationCode = activationCode;
     }

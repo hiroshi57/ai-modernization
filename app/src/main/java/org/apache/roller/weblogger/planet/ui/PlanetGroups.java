@@ -22,6 +22,7 @@ import org.apache.roller.planet.business.PlanetManager;
 import org.apache.roller.planet.pojos.PlanetGroup;
 import org.apache.roller.weblogger.business.WebloggerFactory;
 import org.apache.struts2.action.ServletRequestAware;
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.ArrayList;
@@ -52,6 +53,7 @@ public class PlanetGroups extends PlanetUIAction  implements ServletRequestAware
 
     @Override
     public void withServletRequest(HttpServletRequest request) {
+        super.withServletRequest(request);
         group = PlanetGroupSubs.getGroupFromRequest(request, getPlanet());
     }
 
@@ -87,6 +89,7 @@ public class PlanetGroups extends PlanetUIAction  implements ServletRequestAware
         return LIST;
     }
 
+    @StrutsParameter(depth = 1)
     public PlanetGroup getGroup() {
         return group;
     }

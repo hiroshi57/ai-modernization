@@ -29,6 +29,7 @@ import org.apache.roller.weblogger.ui.struts2.util.UIAction;
 import org.apache.roller.weblogger.util.cache.CacheManager;
 import org.apache.struts2.convention.annotation.AllowedMethods;
 import org.apache.struts2.interceptor.validation.SkipValidation;
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 
 import java.util.Date;
 import java.util.EnumMap;
@@ -183,6 +184,7 @@ public class TemplateEdit extends UIAction {
     }
 
 
+    @StrutsParameter(depth = 1)
     public TemplateEditBean getBean() {
         return bean;
     }

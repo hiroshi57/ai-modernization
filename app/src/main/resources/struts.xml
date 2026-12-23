@@ -21,6 +21,16 @@
         "http://struts.apache.org/dtds/struts-2.5.dtd">
 <struts>
 
+    <!-- Struts 7 only lets OGNL touch classes on this allowlist. Without it every
+         read of an action or bean property from a JSP silently evaluates to empty,
+         including the salt that ValidateSaltFilter requires on each POST. -->
+    <constant name="struts.allowlist.packageNames"
+              value="org.apache.roller,java.util,java.lang"/>
+
+    <!-- Struts 7 serves its bundled scripts from /static by default; web.xml maps
+         the Struts filter to /struts/*. -->
+    <constant name="struts.ui.staticContentPath" value="/struts"/>
+
     <!-- Weblogger default package -->
     <package name="weblogger" namespace="/roller-ui" extends="struts-default">
 
