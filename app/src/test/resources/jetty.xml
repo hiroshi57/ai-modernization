@@ -23,7 +23,7 @@
 <Configure id="Server" class="org.eclipse.jetty.server.Server">
 
     <New id="ds" class="org.eclipse.jetty.plus.jndi.Resource">
-        <Arg> <Ref id="wac_ds"/> </Arg>
+        <Arg> <Ref refid="Server"/> </Arg>
         <Arg>jdbc/rollerdb</Arg>
         <Arg>
             <New class="org.apache.commons.dbcp.BasicDataSource">
@@ -36,17 +36,18 @@
     </New>
 
     <New id="mail" class="org.eclipse.jetty.plus.jndi.Resource">
-        <Arg> <Ref id="wac_mail"/> </Arg>
+        <Arg> <Ref refid="Server"/> </Arg>
         <Arg>mail/Session</Arg>
         <Arg>
-            <New class="org.eclipse.jetty.jndi.factories.MailSessionReference">
-                <Set name="properties">
+            <!-- Jetty 12 has no factory for mail sessions any more -->
+            <Call class="jakarta.mail.Session" name="getInstance">
+                <Arg>
                     <New class="java.util.Properties">
                         <Put name="mail.smtp.host">mail</Put>
                         <Put name="mail.debug">true</Put>
                     </New>
-                </Set>
-            </New>
+                </Arg>
+            </Call>
         </Arg>
     </New>
 

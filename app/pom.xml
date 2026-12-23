@@ -580,13 +580,15 @@ limitations under the License.
             </plugin>
 
             <plugin>
-                <groupId>org.eclipse.jetty</groupId>
-                <artifactId>jetty-maven-plugin</artifactId>
+                <groupId>org.eclipse.jetty.ee10</groupId>
+                <artifactId>jetty-ee10-maven-plugin</artifactId>
                 <configuration>
                     <webApp>
                         <contextPath>/roller</contextPath>
                     </webApp>
-                    <jettyXmls>src/test/resources/jetty.xml</jettyXmls>
+                    <jettyXmls>
+                        <jettyXml>src/test/resources/jetty.xml</jettyXml>
+                    </jettyXmls>
                     <systemProperties>
                         <roller.custom.config>
                             ${project.build.directory}/test-classes/roller-jettyrun.properties
@@ -615,9 +617,9 @@ limitations under the License.
                         <version>${derby.version}</version>
                     </dependency>
                     <dependency>
-	                    <groupId>javax.mail</groupId>
-	                    <artifactId>mail</artifactId>
-	                    <version>${java-mail.version}</version>
+                        <groupId>org.eclipse.angus</groupId>
+                        <artifactId>angus-mail</artifactId>
+                        <version>${angus-mail.version}</version>
                     </dependency>
                 </dependencies>
             </plugin>
