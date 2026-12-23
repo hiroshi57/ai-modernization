@@ -23,10 +23,10 @@ package org.apache.roller.weblogger.ui.rendering.filters;
 
 import java.io.IOException;
 
-import javax.servlet.FilterChain;
-import javax.servlet.ServletException;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 import org.apache.roller.weblogger.ui.rendering.util.mobile.Device;
 import org.apache.roller.weblogger.ui.rendering.util.mobile.DeviceResolver;
@@ -77,8 +77,8 @@ public class DeviceResolverRequestFilter extends OncePerRequestFilter {
     }
 
     /**
-     * @see org.springframework.web.filter.OncePerRequestFilter#doFilterInternal(javax.servlet.http.HttpServletRequest,
-     *      javax.servlet.http.HttpServletResponse, javax.servlet.FilterChain)
+     * @see org.springframework.web.filter.OncePerRequestFilter#doFilterInternal(jakarta.servlet.http.HttpServletRequest,
+     *      jakarta.servlet.http.HttpServletResponse, jakarta.servlet.FilterChain)
      */
     @Override
     protected void doFilterInternal(HttpServletRequest request,

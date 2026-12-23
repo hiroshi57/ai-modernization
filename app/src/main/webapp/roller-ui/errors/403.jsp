@@ -15,8 +15,8 @@
   copyright in this work, please see the NOTICE file in the top level
   directory of this distribution.
 --%>
-<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
-<%@ taglib uri="http://java.sun.com/jsp/jstl/fmt"  prefix="fmt" %>
+<%@ taglib uri="jakarta.tags.core" prefix="c" %>
+<%@ taglib uri="jakarta.tags.fmt"  prefix="fmt" %>
 <fmt:setBundle basename="ApplicationResources" />
 <!doctype html>
 <html>
@@ -29,9 +29,9 @@
         
         <h2 class="error"><fmt:message key="error.title.403" /></h2>
         
-        <c:set var="status_code" value="${requestScope['javax.servlet.error.status_code']}" />
-        <c:set var="message"     value="${requestScope['javax.servlet.error.message']}" />
-        <c:set var="type"        value="${requestScope['javax.servlet.error.type']}" />
+        <c:set var="status_code" value="${requestScope['jakarta.servlet.error.status_code']}" />
+        <c:set var="message"     value="${requestScope['jakarta.servlet.error.message']}" />
+        <c:set var="type"        value="${requestScope['jakarta.servlet.error.type']}" />
         
         <table width="80%" border="1px" style="border-collapse: collapse;">
             <tr>

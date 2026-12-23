@@ -165,7 +165,7 @@ public final class PingConfig {
      * Note: this is expected to be called during initialization  with transaction demarcation being handled by the
      * caller.
      *
-     * @see org.apache.roller.weblogger.ui.core.RollerContext#contextInitialized(javax.servlet.ServletContextEvent)
+     * @see org.apache.roller.weblogger.ui.core.RollerContext#contextInitialized(jakarta.servlet.ServletContextEvent)
      */
     public static void initializeCommonTargets() throws WebloggerException {
         String configuredVal = WebloggerConfig.getProperty(PINGS_INITIAL_COMMON_TARGETS_PROP);

@@ -32,13 +32,16 @@ import org.apache.roller.weblogger.business.WebloggerFactory;
 import org.apache.roller.weblogger.ui.struts2.util.UIAction;
 import org.apache.roller.weblogger.util.cache.CacheManager;
 import org.apache.struts2.convention.annotation.AllowedMethods;
+import org.apache.struts2.action.UploadedFilesAware;
+import org.apache.struts2.dispatcher.multipart.UploadedFile;
+import java.util.List;
 
 
 /**
  * Import opml file into bookmarks folder.
  */
 // TODO: make this work @AllowedMethods({"execute","save"})
-public final class BookmarksImport extends UIAction {
+public final class BookmarksImport extends UIAction implements UploadedFilesAware {
     
     private static Log log = LogFactory.getLog(BookmarksImport.class);
     
@@ -146,6 +149,20 @@ public final class BookmarksImport extends UIAction {
         this.opmlFile = opmlFile;
     }
     
+    /**
+     * Struts 7 actionFileUpload callback. This action has a single file input
+     * ("opmlFile"), so the first element of the list is that file.
+     */
+    @Override
+    public void withUploadedFiles(List<UploadedFile> files) {
+        if (!files.isEmpty()) {
+            UploadedFile uf = files.get(0);
+            this.opmlFile = (File) uf.getContent();
+            this.opmlFileContentType = uf.getContentType();
+            this.opmlFileFileName = uf.getOriginalName();
+        }
+    }
+
     public String getOpmlFileContentType() {
         return opmlFileContentType;
     }

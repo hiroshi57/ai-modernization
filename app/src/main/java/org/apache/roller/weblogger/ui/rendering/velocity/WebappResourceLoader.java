@@ -25,7 +25,7 @@ import java.io.Reader;
 import java.util.HashMap;
 import java.util.Map;
 
-import javax.servlet.ServletContext;
+import jakarta.servlet.ServletContext;
 
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -72,7 +72,7 @@ public class WebappResourceLoader extends ResourceLoader {
 	 * This is abstract in the base class, so we need it. <br>
 	 * NOTE: this expects that the ServletContext has already been placed in the
 	 * runtime's application attributes under its full class name (i.e.
-	 * "javax.servlet.ServletContext").
+	 * "jakarta.servlet.ServletContext").
 	 * 
 	 * @param configuration
 	 *            the {@link ExtProperties} associated with this resource
