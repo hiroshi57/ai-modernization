@@ -211,7 +211,7 @@ public class Templates extends UIAction {
 
         WeblogTemplate template = null;
         try {
-            template = WebloggerFactory.getWeblogger().getWeblogManager().getTemplate(getRemoveId());
+            template = weblogObjects().template(getRemoveId());
         } catch (WebloggerException e) {
             addError("Error deleting template - check Roller logs");
         }

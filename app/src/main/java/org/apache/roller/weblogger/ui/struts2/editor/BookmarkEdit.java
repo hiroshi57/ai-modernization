@@ -63,10 +63,9 @@ public class BookmarkEdit extends UIAction {
         if (StringUtils.isEmpty(bean.getId())) {
             // Create and initialize new, not-yet-saved WeblogBookmark
             bookmark = new WeblogBookmark();
-            BookmarkManager bmgr = WebloggerFactory.getWeblogger().getBookmarkManager();
             try {
                 if (!StringUtils.isEmpty(getFolderId())) {
-                    bookmark.setFolder(bmgr.getFolder(getFolderId()));
+                    bookmark.setFolder(weblogObjects().folder(getFolderId()));
                 }
             } catch (WebloggerException ex) {
                 addError("generic.error.check.logs");
@@ -75,8 +74,7 @@ public class BookmarkEdit extends UIAction {
         } else {
             // existing bookmark, retrieve its info from DB
             try {
-                BookmarkManager bmgr = WebloggerFactory.getWeblogger().getBookmarkManager();
-                bookmark = bmgr.getBookmark(getBean().getId());
+                bookmark = weblogObjects().bookmark(getBean().getId());
             } catch (WebloggerException ex) {
                 addError("generic.error.check.logs");
                 log.error("Error looking up bookmark" + getBean().getId(), ex);

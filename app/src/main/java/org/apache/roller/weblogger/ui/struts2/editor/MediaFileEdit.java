@@ -29,6 +29,7 @@ import org.apache.roller.weblogger.business.MediaFileManager;
 import org.apache.roller.weblogger.business.WebloggerFactory;
 import org.apache.roller.weblogger.pojos.MediaFile;
 import org.apache.roller.weblogger.pojos.MediaFileDirectory;
+import org.apache.roller.weblogger.ui.struts2.util.CrossWeblogAccessException;
 import org.apache.struts2.convention.annotation.AllowedMethods;
 import org.apache.struts2.interceptor.validation.SkipValidation;
 import org.apache.struts2.action.UploadedFilesAware;
@@ -69,9 +70,8 @@ public class MediaFileEdit extends MediaFileBase implements UploadedFilesAware {
     public void myPrepare() {
         refreshAllDirectories();
         try {
-            MediaFileManager mgr = WebloggerFactory.getWeblogger().getMediaFileManager();
             if (!StringUtils.isEmpty(bean.getDirectoryId())) {
-                setDirectory(mgr.getMediaFileDirectory(bean.getDirectoryId()));
+                setDirectory(weblogObjects().mediaFileDirectory(bean.getDirectoryId()));
             }
         } catch (WebloggerException ex) {
             log.error("Error looking up media file directory", ex);
@@ -97,11 +97,12 @@ public class MediaFileEdit extends MediaFileBase implements UploadedFilesAware {
     @SkipValidation
     @Override
     public String execute() {
-        MediaFileManager manager = WebloggerFactory.getWeblogger().getMediaFileManager();
         try {
-            MediaFile mediaFile = manager.getMediaFile(getMediaFileId());
+            MediaFile mediaFile = weblogObjects().mediaFile(getMediaFileId());
             this.bean.copyFrom(mediaFile);
 
+        } catch (CrossWeblogAccessException e) {
+            throw e;
         } catch (FileIOException ex) {
             addError("uploadFiles.error.upload", bean.getName());
 
@@ -123,7 +124,7 @@ public class MediaFileEdit extends MediaFileBase implements UploadedFilesAware {
         if (!hasActionErrors()) {
             MediaFileManager manager = WebloggerFactory.getWeblogger().getMediaFileManager();
             try {
-                MediaFile mediaFile = manager.getMediaFile(getMediaFileId());
+                MediaFile mediaFile = weblogObjects().mediaFile(getMediaFileId());
                 bean.copyTo(mediaFile);
 
                 if (uploadedFile != null) {
@@ -149,6 +150,8 @@ public class MediaFileEdit extends MediaFileBase implements UploadedFilesAware {
                 addMessage("mediaFile.update.success");
                 return SUCCESS;
 
+            } catch (CrossWeblogAccessException e) {
+                throw e;
             } catch (FileIOException ex) {
                 addError("uploadFiles.error.upload", bean.getName());
 

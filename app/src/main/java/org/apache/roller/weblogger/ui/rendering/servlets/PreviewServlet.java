@@ -102,6 +102,11 @@ public class PreviewServlet extends HttpServlet {
             response.sendError(HttpServletResponse.SC_NOT_FOUND);
             return;
         }
+
+        if (!PreviewPermission.isGranted(previewRequest.getUser(), weblog)) {
+            response.sendError(HttpServletResponse.SC_FORBIDDEN);
+            return;
+        }
         
         // Get the deviceType from user agent
         MobileDeviceRepository.DeviceType deviceType = previewRequest.getDeviceType();
