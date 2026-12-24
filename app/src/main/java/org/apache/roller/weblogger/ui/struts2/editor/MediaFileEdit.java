@@ -33,6 +33,7 @@ import org.apache.struts2.convention.annotation.AllowedMethods;
 import org.apache.struts2.interceptor.validation.SkipValidation;
 import org.apache.struts2.action.UploadedFilesAware;
 import org.apache.struts2.dispatcher.multipart.UploadedFile;
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import java.util.List;
 
 /**
@@ -160,6 +161,7 @@ public class MediaFileEdit extends MediaFileBase implements UploadedFilesAware {
         return INPUT;
     }
 
+    @StrutsParameter(depth = 1)
     public MediaFileBean getBean() {
         return bean;
     }

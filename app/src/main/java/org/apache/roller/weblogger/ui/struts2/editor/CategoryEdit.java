@@ -32,6 +32,7 @@ import org.apache.roller.weblogger.pojos.WeblogPermission;
 import org.apache.roller.weblogger.ui.struts2.util.UIAction;
 import org.apache.roller.weblogger.util.cache.CacheManager;
 import org.apache.struts2.interceptor.validation.SkipValidation;
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 
 
 /**
@@ -152,6 +153,7 @@ public class CategoryEdit extends UIAction {
         }
     }
 
+    @StrutsParameter(depth = 1)
     public CategoryBean getBean() {
         return bean;
     }

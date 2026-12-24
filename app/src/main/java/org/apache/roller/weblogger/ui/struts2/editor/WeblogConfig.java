@@ -40,6 +40,7 @@ import org.apache.roller.weblogger.util.Bannedwordslist;
 import org.apache.roller.weblogger.util.cache.CacheManager;
 import org.apache.struts2.convention.annotation.AllowedMethods;
 import org.apache.struts2.interceptor.validation.SkipValidation;
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 
 
 /**
@@ -133,12 +134,6 @@ public class WeblogConfig extends UIAction {
 
                 getBean().copyTo(weblog);
 
-                // if blogger category changed then lookup new cat and set it
-                if(getBean().getBloggerCategoryId() != null &&
-                        !weblog.getBloggerCategory().getId().equals(getBean().getBloggerCategoryId())) {
-                    weblog.setBloggerCategory(wmgr.getWeblogCategory(getBean().getBloggerCategoryId()));
-                }
-
                 // ROL-485: comments not allowed on inactive weblogs
                 if(!weblog.getActive()) {
                     weblog.setAllowComments(Boolean.FALSE);
@@ -200,6 +195,7 @@ public class WeblogConfig extends UIAction {
     }
     
     
+    @StrutsParameter(depth = 1)
     public WeblogConfigBean getBean() {
         return bean;
     }

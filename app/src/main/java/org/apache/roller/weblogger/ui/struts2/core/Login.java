@@ -26,6 +26,7 @@ import org.apache.roller.weblogger.config.WebloggerConfig;
 import org.apache.roller.weblogger.ui.core.security.RollerClientRegistrationRepository;
 import org.apache.roller.weblogger.ui.struts2.util.UIAction;
 import org.apache.struts2.convention.annotation.AllowedMethods;
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 
 /**
  * Handle user logins.
@@ -87,7 +88,7 @@ public class Login extends UIAction {
         
         // set action error message if there was login error
         if(getError() != null) {
-            if (authMethod == AuthMethod.OIDC) {
+            if (authMethod == AuthMethod.OIDC || "oidc".equals(getError())) {
                 addError("error.unmatched.openid");
             } else {
                 addError("error.password.mismatch");
@@ -102,6 +103,7 @@ public class Login extends UIAction {
         return error;
     }
 
+    @StrutsParameter
     public void setError(String error) {
         this.error = error;
     }

@@ -101,16 +101,6 @@
     <s:checkbox name="bean.applyCommentDefaults"
                 label="%{getText('websiteSettings.applyCommentDefaults')}"/>
 
-    <%-- ***** Blogger API setting settings ***** --%>
-
-    <h3><s:text name="websiteSettings.bloggerApi"/></h3>
-
-    <s:select name="bean.bloggerCategoryId" label="%{getText('websiteSettings.bloggerApiCategory')}"
-              list="weblogCategories" listKey="id" listValue="name"/>
-
-    <s:checkbox name="bean.enableBloggerApi"
-                label="%{getText('websiteSettings.enableBloggerApi')}"/>
-
     <%-- ***** Plugins "formatting" settings ***** --%>
 
     <h3><s:text name="websiteSettings.formatting"/></h3>

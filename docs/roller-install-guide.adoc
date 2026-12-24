@@ -88,18 +88,15 @@ Java, a Java Servlet container such as Tomcat, a connection to a
 database such as MySQL and optionally a connect to a mail server. More
 specifically, here’s what you need to install and run Roller:
 
-* *Java Development Kit*, specifically the Java 2 SE 1.6 JDK or more
-recent. The computer on which you install Roller should already have the
-JDK installed and configured.
-* *Java EE 6 Application Server*, or more specifically a Servlet
-container that supports at least the Servlet 2.4 API. Hereinafter, we’ll
-just call this your _server_. Roller has traditionally worked best on
-Tomcat and Tomcat only, but Roller 6.0.0 is known to run on:
-** Tomcat 8
-** Jetty 9
+* *Java Development Kit* 21 or more recent. The computer on which you
+install Roller should already have the JDK installed and configured.
+* *Jakarta EE 10 Servlet container*, i.e. one that supports the Servlet 6.0
+API. Hereinafter, we’ll just call this your _server_. This version is
+tested on Tomcat 10.1. It does not run on Tomcat 9 or older, because those
+only offer the older `javax.servlet` API.
 * *Relational database* such as MySQL or Apache Derby. Roller stores
 blog entries, comments, bookmarks and almost all other data in a
-relational database accessed via the Java Persistence API 2.0.
+relational database accessed via the Jakarta Persistence API.
 PostgresSQL, MySQL and Derby are best supported but Roller. Roller also
 includes database creation scripts for DB2, HSQL-DB, Microsoft SQL
 Server and Oracle but these have not been tested recently.
@@ -391,8 +388,8 @@ The above instructions rely on Roller’s default user authentication
 mechanism, i.e., using a Roller-provided database table (roller_user) to
 store usernames and encrypted passwords. Roller provides other
 authentication options defined under the "authentication.method"
-setting in the roller.properties file: OpenID, OpenID/DB combination,
-and LDAP
+setting in the roller.properties file: OpenID Connect (`oidc`),
+OpenID Connect/DB combination (`db-oidc`), and LDAP
 (https://cwiki.apache.org/confluence/display/ROLLER/Roller+5.1+with+LDAP).
 These authentication methods are used less frequently so should be
 tested more thoroughly with your particular setup if you wish to use
@@ -465,7 +462,7 @@ password in 'mail/Session' Resource.
             username="scott"
             password="tiger"
             maxActive="20" maxIdle="3" removeAbandoned="true" maxWait="3000" />
-    <Resource name="mail/Session" auth="Container" type="javax.mail.Session"
+    <Resource name="mail/Session" auth="Container" type="jakarta.mail.Session"
             mail.transport.protocol="smtp"
             mail.smtp.host="smtp.gmail.com"
             mail.smtp.port="465"
@@ -505,7 +502,7 @@ For example, with the same mail connection as above:
 
     <Resource name="mail/Session"
       auth="Container"
-      type="javax.mail.Session"
+      type="jakarta.mail.Session"
       mail.transport.protocol="smtp"
       mail.smtp.host="smtp.gmail.com"
       …rest of properties same as above…
@@ -523,11 +520,14 @@ directory:
 Tomcat classpath. Once they are in your classpath, Roller’s database
 subsystem will be able to find and use them. Download them from your
 database vendor/provider and place them in Tomcat’s _lib_ directory.
-* **Java Mail and Activation. **Tomcat does not include the Java Mail
+* **Jakarta Mail and Activation. **Tomcat does not include the Jakarta Mail
 and Activation jars. Even if you do not plan to use email features, you
-must download those jars and place them in Tomcat’s classpath. Download
-them from Oracle (https://java.net/projects/javamail/pages/Home) and
-place them in Tomcat’s _lib_ directory.
+must place them in Tomcat’s _lib_ directory, otherwise Roller does not
+start. Download them from Maven Central (https://repo1.maven.org/maven2/):
+_jakarta.mail:jakarta.mail-api:2.1.5_, _org.eclipse.angus:angus-mail:2.0.5_,
+_org.eclipse.angus:angus-activation:2.0.3_ and
+_jakarta.activation:jakarta.activation-api:2.1.4_. The older _javax.mail_
+jars do not work with this version.
 
 === Tomcat: Set URI Encoding
 
@@ -689,7 +689,7 @@ planet.aggregator.enabled=true
 
 # Tasks which are enabled.  Only tasks listed here will be run.
 tasks.enabled=ScheduledEntriesTask,ResetHitCountsTask,\
-PingQueueTask,RefreshRollerPlanetTask,SyncWebsitesTask
+RefreshRollerPlanetTask,SyncWebsitesTask
 
 # Set of page models specifically for site-wide rendering
 rendering.siteModels=\

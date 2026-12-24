@@ -39,6 +39,7 @@ import org.apache.roller.weblogger.util.Utilities;
 import org.apache.struts2.interceptor.validation.SkipValidation;
 import org.apache.struts2.action.UploadedFilesAware;
 import org.apache.struts2.dispatcher.multipart.UploadedFile;
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 
 /**
  * Adds a new media file.
@@ -229,6 +230,9 @@ public class MediaFileAdd extends MediaFileBase implements UploadedFilesAware {
                 this.pageTitle = "mediaFileAddSuccess.title";
                 return SUCCESS;
             }
+
+            // Struts 7 drops empty files before they get here
+            addError("mediaFileAdd.nothingReceived");
         }
         return INPUT;
     }
@@ -248,6 +252,7 @@ public class MediaFileAdd extends MediaFileBase implements UploadedFilesAware {
         }
     }
     
+    @StrutsParameter(depth = 1)
     public MediaFileBean getBean() {
         return bean;
     }
@@ -348,6 +353,7 @@ public class MediaFileAdd extends MediaFileBase implements UploadedFilesAware {
      * @param directoryName
      *            the directoryName to set
      */
+    @StrutsParameter
     public void setDirectoryName(String directoryName) {
         this.directoryName = directoryName;
     }

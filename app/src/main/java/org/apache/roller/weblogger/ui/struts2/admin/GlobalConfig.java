@@ -43,6 +43,7 @@ import org.apache.struts2.dispatcher.HttpParameters;
 import org.apache.struts2.dispatcher.Parameter;
 import org.apache.struts2.action.ParametersAware;
 import org.apache.struts2.action.ServletRequestAware;
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 
 
 /**
@@ -302,12 +303,14 @@ public class GlobalConfig extends UIAction implements ParametersAware, ServletRe
         return commentPlugins.clone();
     }
 
+    @StrutsParameter
     public void setCommentPlugins(String[] commentPlugins) {
         this.commentPlugins = commentPlugins.clone();
     }
 
     @Override
     public void withServletRequest(HttpServletRequest req) {
+        super.withServletRequest(req);
         httpMethod = req.getMethod();
     }
 

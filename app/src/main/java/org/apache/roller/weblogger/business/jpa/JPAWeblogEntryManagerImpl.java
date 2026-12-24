@@ -177,7 +177,7 @@ public class JPAWeblogEntryManagerImpl implements WeblogEntryManager {
     /**
      * @inheritDoc
      */
-    // TODO: perhaps the createAnchor() and queuePings() items should go outside this method?
+    // TODO: perhaps the createAnchor() item should go outside this method?
     @Override
     public void saveWeblogEntry(WeblogEntry entry) throws WebloggerException {
 
@@ -243,11 +243,6 @@ public class JPAWeblogEntryManagerImpl implements WeblogEntryManager {
         // update weblog last modified date.  date updated by saveWebsite()
         if(entry.isPublished()) {
             roller.getWeblogManager().saveWeblog(entry.getWebsite());
-        }
-        
-        if(entry.isPublished()) {
-            // Queue applicable pings for this update.
-            roller.getAutopingManager().queueApplicableAutoPings(entry);
         }
     }
     

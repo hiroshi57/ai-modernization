@@ -43,6 +43,7 @@ import org.apache.roller.weblogger.ui.struts2.util.UIAction;
 import org.apache.roller.weblogger.util.Utilities;
 import org.apache.struts2.convention.annotation.AllowedMethods;
 import org.apache.struts2.action.ServletRequestAware;
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 
 
 /**
@@ -338,6 +339,7 @@ public class GlobalCommentManagement extends UIAction implements ServletRequestA
         return opts;
     }
 
+    @StrutsParameter(depth = 1)
     public GlobalCommentManagementBean getBean() {
         return bean;
     }
@@ -380,6 +382,7 @@ public class GlobalCommentManagement extends UIAction implements ServletRequestA
 
     @Override
     public void withServletRequest(HttpServletRequest req) {
+        super.withServletRequest(req);
         httpMethod = req.getMethod();
     }
     

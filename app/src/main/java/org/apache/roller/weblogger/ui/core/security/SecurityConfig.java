@@ -27,6 +27,7 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
 
 /**
  * Roller's Spring Security configuration in Java, replacing WEB-INF/security.xml.
@@ -49,7 +50,8 @@ public class SecurityConfig {
 
     static final String LOGIN_PAGE = "/roller-ui/login.rol";
     static final String LOGIN_PROCESSING_URL = "/roller_j_security_check";
-    static final String SUCCESS_URL = "/roller-ui/menu.rol";
+    /** Where a login ends that no protected page asked for, as in 6.1.3. */
+    static final String SUCCESS_URL = "/";
 
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -103,6 +105,10 @@ public class SecurityConfig {
                 .failureUrl(LOGIN_PAGE + "?error=true")
                 .defaultSuccessUrl(SUCCESS_URL));
 
+        if (WebloggerConfig.getBooleanProperty("securelogin.enabled")) {
+            http.exceptionHandling(handling -> handling.authenticationEntryPoint(httpsLoginEntryPoint()));
+        }
+
         // OAuth2/OIDC login, only when providers are configured under an OIDC method
         if (RollerClientRegistrationRepository.oidcEnabled()
                 && !RollerClientRegistrationRepository.configuredProviderIds().isEmpty()) {
@@ -133,6 +139,13 @@ public class SecurityConfig {
         http.headers(headers -> headers.frameOptions(frameOptions -> frameOptions.sameOrigin()));
 
         return http.build();
+    }
+
+    /** Sends users who need to log in to the HTTPS address of the login page. */
+    static LoginUrlAuthenticationEntryPoint httpsLoginEntryPoint() {
+        LoginUrlAuthenticationEntryPoint entryPoint = new LoginUrlAuthenticationEntryPoint(LOGIN_PAGE);
+        entryPoint.setForceHttps(true);
+        return entryPoint;
     }
 
     static boolean rememberMeEnabled() {
