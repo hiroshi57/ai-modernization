@@ -49,10 +49,23 @@ public class UIActionPrepareInterceptor extends MethodFilterInterceptor {
             }
 
             UIActionPreparable theAction = (UIActionPreparable) action;
-            theAction.myPrepare();
+            return prepareAndInvoke(theAction, invocation);
         }
 
         return invocation.invoke();
+    }
+
+
+    /** Actions look objects up both while preparing and while running. */
+    private static String prepareAndInvoke(UIActionPreparable action,
+            ActionInvocation invocation) throws Exception {
+        try {
+            action.myPrepare();
+            return invocation.invoke();
+        } catch (CrossWeblogAccessException ex) {
+            log.warn("DENIED: " + ex.getMessage());
+            return UIAction.DENIED;
+        }
     }
 
 }

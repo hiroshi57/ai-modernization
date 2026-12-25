@@ -20,9 +20,8 @@ package org.apache.roller.weblogger.ui.struts2.editor;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
-import org.apache.roller.weblogger.business.MediaFileManager;
-import org.apache.roller.weblogger.business.WebloggerFactory;
 import org.apache.roller.weblogger.pojos.MediaFile;
+import org.apache.roller.weblogger.ui.struts2.util.CrossWeblogAccessException;
 import org.apache.struts2.convention.annotation.AllowedMethods;
 import org.apache.struts2.interceptor.validation.SkipValidation;
 import org.apache.struts2.interceptor.parameter.StrutsParameter;
@@ -59,8 +58,6 @@ public class EntryAddWithMediaFile extends MediaFileBase {
     @SkipValidation
     @Override
     public String execute() {
-        MediaFileManager manager =
-             WebloggerFactory.getWeblogger().getMediaFileManager();
         try {
 
             if (StringUtils.isNotEmpty(selectedImage) && selectedImages == null) {
@@ -72,7 +69,7 @@ public class EntryAddWithMediaFile extends MediaFileBase {
 
             if (selectedImages != null) {
                 for (String image : selectedImages) {
-                    MediaFile mediaFile = manager.getMediaFile(image);
+                    MediaFile mediaFile = weblogObjects().mediaFile(image);
                     String link;
 
                     if (mediaFile.isImageFile()) {
@@ -105,6 +102,8 @@ public class EntryAddWithMediaFile extends MediaFileBase {
 
             bean.setText(sb.toString());
 
+        } catch (CrossWeblogAccessException e) {
+            throw e;
         } catch (Exception e) {
             log.error("Error while constructing media file link for new entry", e);
         }

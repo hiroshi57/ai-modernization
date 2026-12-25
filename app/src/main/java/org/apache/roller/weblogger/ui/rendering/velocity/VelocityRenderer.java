@@ -31,6 +31,7 @@ import org.apache.roller.weblogger.ui.rendering.RenderingException;
 import org.apache.roller.weblogger.ui.rendering.mobile.MobileDeviceRepository;
 import org.apache.roller.weblogger.ui.rendering.model.UtilitiesModel;
 import org.apache.velocity.VelocityContext;
+import org.apache.velocity.app.event.EventCartridge;
 import org.apache.velocity.context.Context;
 import org.apache.velocity.exception.ResourceNotFoundException;
 import org.apache.velocity.exception.VelocityException;
@@ -116,7 +117,7 @@ public class VelocityRenderer implements Renderer {
             long startTime = System.currentTimeMillis();
 
             // convert model to Velocity Context
-            Context ctx = new VelocityContext(model);
+            Context ctx = createContext(model);
 
             if (velocityDecorator != null) {
 
@@ -188,7 +189,7 @@ public class VelocityRenderer implements Renderer {
                         deviceType);
             }
 
-            Context ctx = new VelocityContext(model);
+            Context ctx = createContext(model);
             ctx.put("exception", velocityException);
             ctx.put("exceptionSource", renderTemplate.getId());
             ctx.put("exceptionDevice", deviceType);
@@ -202,6 +203,14 @@ public class VelocityRenderer implements Renderer {
             throw new RenderingException("Error during rendering", e);
         }
 
+    }
+
+    private Context createContext(Map<String, Object> model) {
+        Context ctx = new VelocityContext(model);
+        EventCartridge handlers = new EventCartridge();
+        handlers.addIncludeEventHandler(new IncludeGuard(renderTemplate));
+        handlers.attachToContext(ctx);
+        return ctx;
     }
 
 }

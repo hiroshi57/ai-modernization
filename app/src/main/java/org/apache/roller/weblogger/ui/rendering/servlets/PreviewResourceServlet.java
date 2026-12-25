@@ -89,6 +89,11 @@ public class PreviewResourceServlet extends HttpServlet {
             return;
         }
 
+        if (!PreviewPermission.isGranted(resourceRequest.getUser(), weblog)) {
+            response.sendError(HttpServletResponse.SC_FORBIDDEN);
+            return;
+        }
+
         log.debug("Resource requested [" + resourceRequest.getResourcePath()
                 + "]");
 

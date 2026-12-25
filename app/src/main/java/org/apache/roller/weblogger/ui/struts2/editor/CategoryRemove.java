@@ -30,6 +30,7 @@ import org.apache.roller.weblogger.business.WebloggerFactory;
 import org.apache.roller.weblogger.business.WeblogEntryManager;
 import org.apache.roller.weblogger.pojos.WeblogCategory;
 import org.apache.roller.weblogger.pojos.WeblogPermission;
+import org.apache.roller.weblogger.ui.struts2.util.CrossWeblogAccessException;
 import org.apache.roller.weblogger.ui.struts2.util.UIAction;
 import org.apache.roller.weblogger.util.cache.CacheManager;
 import org.apache.struts2.convention.annotation.AllowedMethods;
@@ -72,9 +73,8 @@ public class CategoryRemove extends UIAction {
     @Override
     public void myPrepare() {
         try {
-            WeblogEntryManager wmgr = WebloggerFactory.getWeblogger().getWeblogEntryManager();
             if(!StringUtils.isEmpty(getRemoveId())) {
-                setCategory(wmgr.getWeblogCategory(getRemoveId()));
+                setCategory(weblogObjects().category(getRemoveId()));
             }
         } catch (WebloggerException ex) {
             log.error("Error looking up category", ex);
@@ -113,7 +113,7 @@ public class CategoryRemove extends UIAction {
                 WeblogEntryManager wmgr = WebloggerFactory.getWeblogger().getWeblogEntryManager();
 
                 if (getTargetCategoryId() != null) {
-                    WeblogCategory target = wmgr.getWeblogCategory(getTargetCategoryId());
+                    WeblogCategory target = weblogObjects().category(getTargetCategoryId());
                     wmgr.moveWeblogCategoryContents(getCategory(), target);
                     WebloggerFactory.getWeblogger().flush();
                 }
@@ -125,6 +125,8 @@ public class CategoryRemove extends UIAction {
                 WebloggerFactory.getWeblogger().flush();
                 addMessage("categoryForm.removed", category.getName());
                 return SUCCESS;
+            } catch (CrossWeblogAccessException e) {
+                throw e;
             } catch(Exception ex) {
                 log.error("Error removing category - " + getRemoveId(), ex);
                 addError("generic.error.check.logs");

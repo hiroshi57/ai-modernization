@@ -73,7 +73,7 @@ public class Bookmarks extends UIAction {
         try {
             BookmarkManager bmgr = WebloggerFactory.getWeblogger().getBookmarkManager();
             if (!StringUtils.isEmpty(getFolderId())) {
-                setFolder(bmgr.getFolder(getFolderId()));
+                setFolder(weblogObjects().folder(getFolderId()));
             } else {
                 setFolder(bmgr.getDefaultFolder(getActionWeblog()));
                 if (getFolder() != null) {
@@ -124,23 +124,8 @@ public class Bookmarks extends UIAction {
         BookmarkManager bmgr = WebloggerFactory.getWeblogger().getBookmarkManager();
 
         try {
-            WeblogBookmark bookmark;
-            String bookmarks[] = getSelectedBookmarks();
-            if (null != bookmarks && bookmarks.length > 0) {
-                if (log.isDebugEnabled()) {
-                    log.debug("Processing delete of " + bookmarks.length
-                            + " bookmarks.");
-                }
-                for (int j = 0; j < bookmarks.length; j++) {
-                    if (log.isDebugEnabled()) {
-                        log.debug("Deleting bookmark - " + bookmarks[j]);
-                    }
-                    bookmark = bmgr.getBookmark(bookmarks[j]);
-                    if (bookmark != null) {
-                        bmgr.removeBookmark(bookmark);
-                    }
-
-                }
+            for (WeblogBookmark bookmark : weblogObjects().bookmarks(getSelectedBookmarks())) {
+                bmgr.removeBookmark(bookmark);
             }
 
             // flush changes
@@ -161,7 +146,7 @@ public class Bookmarks extends UIAction {
 
         try {
             BookmarkManager bmgr = WebloggerFactory.getWeblogger().getBookmarkManager();
-            WeblogBookmarkFolder fd = bmgr.getFolder(getFolderId());
+            WeblogBookmarkFolder fd = weblogObjects().folder(getFolderId());
 
             if (fd != null) {
 
@@ -202,9 +187,8 @@ public class Bookmarks extends UIAction {
     public String view() {
 
         try {
-            BookmarkManager bmgr = WebloggerFactory.getWeblogger().getBookmarkManager();
             if (!StringUtils.isEmpty(viewFolderId)) {
-                setFolder(bmgr.getFolder(viewFolderId));
+                setFolder(weblogObjects().folder(viewFolderId));
                 setFolderId(viewFolderId);
             }
         } catch (WebloggerException ex) {
@@ -226,17 +210,12 @@ public class Bookmarks extends UIAction {
             }
 
             // Move bookmarks to new parent folder.
-            WeblogBookmarkFolder newFolder = bmgr.getFolder(getTargetFolderId());
-            String bookmarks[] = getSelectedBookmarks();
-
-            if (null != bookmarks && bookmarks.length > 0) {
-                for (int j = 0; j < bookmarks.length; j++) {
-                    WeblogBookmark bd = bmgr.getBookmark(bookmarks[j]);
-                    newFolder.addBookmark(bd);
-                    bd.setFolder(newFolder);
-                    bmgr.saveBookmark(bd);
-                    folder.getBookmarks().remove(bd);
-                }
+            WeblogBookmarkFolder newFolder = weblogObjects().folder(getTargetFolderId());
+            for (WeblogBookmark bd : weblogObjects().bookmarks(getSelectedBookmarks())) {
+                newFolder.addBookmark(bd);
+                bd.setFolder(newFolder);
+                bmgr.saveBookmark(bd);
+                folder.getBookmarks().remove(bd);
             }
 
             // flush changes

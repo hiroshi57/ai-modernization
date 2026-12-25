@@ -63,7 +63,7 @@ public class MediaFileBase extends UIAction {
             log.debug("Processing delete of file id - " + this.mediaFileId);
             MediaFileManager manager = WebloggerFactory.getWeblogger()
                     .getMediaFileManager();
-            MediaFile mediaFile = manager.getMediaFile(this.mediaFileId);
+            MediaFile mediaFile = weblogObjects().mediaFile(this.mediaFileId);
             manager.removeMediaFile(getActionWeblog(), mediaFile);
             // flush changes
             WebloggerFactory.getWeblogger().flush();
@@ -85,7 +85,7 @@ public class MediaFileBase extends UIAction {
                     + this.mediaFileId);
             MediaFileManager manager = WebloggerFactory.getWeblogger()
                     .getMediaFileManager();
-            MediaFile mediaFile = manager.getMediaFile(this.mediaFileId);
+            MediaFile mediaFile = weblogObjects().mediaFile(this.mediaFileId);
             mediaFile.setSharedForGallery(true);
             manager.updateMediaFile(getActionWeblog(), mediaFile);
             // flush changes
@@ -110,12 +110,8 @@ public class MediaFileBase extends UIAction {
             if (fileIds != null && fileIds.length > 0) {
                 log.debug("Processing delete of " + fileIds.length
                         + " media files.");
-                for (String fileId : fileIds) {
-                    log.debug("Deleting media file - " + fileId);
-                    MediaFile mediaFile = manager.getMediaFile(fileId);
-                    if (mediaFile != null) {
-                        manager.removeMediaFile(getActionWeblog(), mediaFile);
-                    }
+                for (MediaFile mediaFile : weblogObjects().mediaFiles(fileIds)) {
+                    manager.removeMediaFile(getActionWeblog(), mediaFile);
                 }
             }
 
@@ -147,13 +143,9 @@ public class MediaFileBase extends UIAction {
             if (fileIds != null && fileIds.length > 0) {
                 log.debug("Processing move of " + fileIds.length
                         + " media files.");
-                MediaFileDirectory targetDirectory = manager
-                        .getMediaFileDirectory(this.selectedDirectory);
-                for (String fileId : fileIds) {
-                    log.debug("Moving media file - " + fileId
-                            + " to directory - " + this.selectedDirectory);
-                    MediaFile mediaFile = manager.getMediaFile(fileId);
-                    if (mediaFile != null && !mediaFile.getDirectory().getId().equals(targetDirectory.getId())) {
+                MediaFileDirectory targetDirectory = weblogObjects().mediaFileDirectory(this.selectedDirectory);
+                for (MediaFile mediaFile : weblogObjects().mediaFiles(fileIds)) {
+                    if (!mediaFile.getDirectory().getId().equals(targetDirectory.getId())) {
                         manager.moveMediaFile(mediaFile, targetDirectory);
                         movedFiles++;
                     }

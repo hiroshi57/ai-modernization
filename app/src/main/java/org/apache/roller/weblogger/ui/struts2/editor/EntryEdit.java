@@ -103,9 +103,7 @@ public final class EntryEdit extends UIAction {
             // already saved entry
             try {
                 // retrieve from DB WeblogEntry based on ID
-                WeblogEntryManager wmgr = WebloggerFactory.getWeblogger()
-                        .getWeblogEntryManager();
-                setEntry(wmgr.getWeblogEntry(getBean().getId()));
+                setEntry(weblogObjects().entry(getBean().getId()));
             } catch (WebloggerException ex) {
                 log.error(
                         "Error looking up entry by id - " + getBean().getId(),

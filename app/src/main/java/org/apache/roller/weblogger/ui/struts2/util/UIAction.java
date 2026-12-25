@@ -297,6 +297,11 @@ public abstract class UIAction extends ActionSupport
         return actionWeblog;
     }
 
+    /** Lookup by request-supplied id, limited to the action weblog. */
+    protected WeblogObjects weblogObjects() {
+        return new WeblogObjects(actionWeblog);
+    }
+
     public void setActionWeblog(Weblog workingWeblog) {
         this.actionWeblog = workingWeblog;
     }

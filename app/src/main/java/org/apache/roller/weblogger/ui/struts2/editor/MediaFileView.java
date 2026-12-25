@@ -36,6 +36,7 @@ import org.apache.roller.weblogger.pojos.MediaFileFilter;
 import org.apache.roller.weblogger.ui.struts2.pagers.MediaFilePager;
 import org.apache.roller.weblogger.ui.struts2.util.KeyValueObject;
 import org.apache.roller.weblogger.util.cache.CacheManager;
+import org.apache.roller.weblogger.ui.struts2.util.CrossWeblogAccessException;
 import org.apache.struts2.convention.annotation.AllowedMethods;
 import org.apache.struts2.interceptor.validation.SkipValidation;
 import org.apache.struts2.interceptor.parameter.StrutsParameter;
@@ -200,7 +201,7 @@ public class MediaFileView extends MediaFileBase {
         try {
             MediaFileDirectory directory;
             if (StringUtils.isNotEmpty(this.directoryId)) {
-                directory = manager.getMediaFileDirectory(this.directoryId);
+                directory = weblogObjects().mediaFileDirectory(this.directoryId);
 
             } else if (StringUtils.isNotEmpty(this.directoryName)) {
                 directory = manager.getMediaFileDirectoryByName(
@@ -236,6 +237,8 @@ public class MediaFileView extends MediaFileBase {
 
             return SUCCESS;
 
+        } catch (CrossWeblogAccessException e) {
+            throw e;
         } catch (FileIOException ex) {
             log.error("Error viewing media file directory ", ex);
             addError("MediaFile.error.view");
@@ -251,11 +254,9 @@ public class MediaFileView extends MediaFileBase {
      */
     public String view() {
         try {
-            MediaFileManager manager = WebloggerFactory.getWeblogger()
-                    .getMediaFileManager();
             if (!StringUtils.isEmpty(viewDirectoryId)) {
                 setDirectoryId(viewDirectoryId);
-                setCurrentDirectory(manager.getMediaFileDirectory(viewDirectoryId));
+                setCurrentDirectory(weblogObjects().mediaFileDirectory(viewDirectoryId));
             }
         } catch (WebloggerException ex) {
             log.error("Error looking up directory", ex);
@@ -326,8 +327,7 @@ public class MediaFileView extends MediaFileBase {
             if (directoryId != null) {
                 log.debug("Deleting media file folder - " + directoryId + " ("
                         + directoryName + ")");
-                MediaFileDirectory mediaFileDir = manager
-                        .getMediaFileDirectory(directoryId);
+                MediaFileDirectory mediaFileDir = weblogObjects().mediaFileDirectory(directoryId);
                 manager.removeMediaFileDirectory(mediaFileDir);
                 refreshAllDirectories();
                 WebloggerFactory.getWeblogger().getWeblogManager()

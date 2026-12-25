@@ -103,7 +103,7 @@ public class Comments extends UIAction {
 
             // lookup weblog entry if necessary
             if (!StringUtils.isEmpty(getBean().getEntryId())) {
-                setQueryEntry(wmgr.getWeblogEntry(getBean().getEntryId()));
+                setQueryEntry(weblogObjects().entry(getBean().getEntryId()));
             }
 
             CommentSearchCriteria csc = getCommentSearchCriteria();
